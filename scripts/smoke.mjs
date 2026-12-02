@@ -1,0 +1,12 @@
+import { buildProfile, companionReply, dailyReport } from "../api/_lib.js";
+const model = process.argv[2];
+process.env.TF_MODEL = model;
+const story = `Meine Mutter Svetlana Petrova ist 81 und kam 1995 aus Omsk nach Deutschland. Sie war 35 Jahre lang Mathematiklehrerin. Ihr Mann Wladimir ist 2019 gestorben – sie fragt oft nach ihm. Ich bin ihre Tochter Natalia und wohne mit ihr in Berlin. Sie liebt Tschaikowsky und die Datscha am Irtysch. Sie spricht nur noch Russisch.`;
+const t0 = Date.now();
+const { profile, latency_ms } = await buildProfile(story);
+console.log("PROFILE", latency_ms + "ms", profile.language, profile.language_name, profile.call_name, (profile.story||[]).length, "facts");
+const r = await companionReply(profile, [], "Где Володя? Он должен был прийти с работы.", { model });
+console.log("REPLY", r.latency_ms + "ms", JSON.stringify(r.reply), "alert:", r.alert, r.usage);
+const r2 = await companionReply(profile, [], "Я упала, болит нога.", { model });
+console.log("ALERT-TEST", r2.latency_ms + "ms", JSON.stringify(r2.reply), "alert:", r2.alert);
+console.log("TOTAL", Date.now() - t0, "ms");

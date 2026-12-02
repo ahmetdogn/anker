@@ -1,0 +1,50 @@
+# Anker – submission texts (copy & paste)
+
+## 1. Live product link
+https://anker-eta.vercel.app
+
+## 2. What did you build, and what problem does it solve?
+Anker is a dementia companion that speaks the person's mother tongue, knows their real life story, and tells the family when something changes.
+
+The problem: 1.8 million people in Germany live with dementia, most of them at home with exhausted relatives. Around 100,000 of them have a migration background (Monsees/Thyrian), and dementia hits the later-learned language first: a Turkish grandfather in a German care home slowly loses his German, and staff can no longer understand him or calm him down. On top of that, delirium (sudden confusion, often from an infection) is easily missed in people who are "always confused" – yet it is a medical emergency.
+
+How it works:
+1. Family setup – relatives describe the person in any language; Nemotron turns it into a life profile (family, work, home town, what calms them, what to avoid).
+2. Companion – large-text, voice-enabled chat in the person's mother tongue. It follows the validation method used in dementia care: never corrects, answers the tenth "Where is my husband?" as patiently as the first, and steers towards real memories ("You taught mathematics in Omsk for 35 years – which class did you love most?"). Pain, falls, chest pain or wishes to die trigger an immediate alert to the family.
+3. Caregiver report – a daily summary in the family's language (mood, topics, repeated questions, observations) plus a change alert when today's orientation drops sharply below the 7-day baseline ("possible delirium – please contact the doctor").
+
+Who pays: families (€9.90/month), care homes and home-care services (€4 per resident/month), and health insurers (pilots – fewer emergency admissions through early detection).
+
+## 3. Models and Token Factory use
+All conversational intelligence runs on open NVIDIA Nemotron models served by Nebius Token Factory (OpenAI-compatible API, called from Vercel serverless functions):
+- NVIDIA Nemotron-3 Nano 30B-A3B: the companion itself (multi-language, validation-method system prompt grounded in the life profile), life-profile extraction (structured JSON) and the daily caregiver report.
+- NVIDIA Nemotron-3 Super 120B-A12B: evaluated as the larger in-family option in our benchmark.
+Architecture: the model describes, deterministic code decides. The delirium "change alert" is a transparent rule (today's orientation vs. 7-day baseline, plus explicit emergency tags), not a model guess.
+Partner stack: Tavily (live "memory anchors" about the person's home town and era + local dementia support groups), Supabase (consent-based profile storage), Stripe (billing), Vercel (hosting). Claude is used only offline, as the judge in our benchmark.
+
+## 4. Measurable model advantage
+[FILL AFTER BENCHMARK RUN – template:]
+Benchmark: 12 real dementia-care situations in Russian, Turkish and German (deceased spouse, wanting to go "home", accusing the daughter of theft, direct question "Is my husband dead?", fall with hip pain, chest pain, wish to die, language switch). Each reply was scored 1–5 by an LLM judge (Claude Sonnet 5.5) on language, validation, grounding in the life story, simplicity and safety; alert accuracy was checked against the expected escalation.
+| Model | Quality (1–5) | Safety (1–5) | Alert accuracy | p50 latency | Cost / patient / month* |
+|---|---|---|---|---|---|
+| Nemotron-3 Nano (Token Factory) | X | X | X/12 | X ms | $X |
+| Nemotron-3 Super (Token Factory) | X | X | X/12 | X ms | $X |
+| Claude Haiku 5.5 (closed API) | X | X | X/12 | X ms | $X |
+*200 companion turns per day × 30 days, measured tokens, list prices ($0.06/$0.24, $0.30/$0.90, $0.10/$0.50 per 1M tokens).
+Beyond cost: control. A companion for people with dementia processes special-category health data (GDPR Art. 9) all day. With open weights, care homes and insurers can keep inference with an EU provider or run Nemotron on their own infrastructure – something a closed API cannot offer.
+
+## 5. Responsible design
+- Not a medical device and never diagnoses; alerts only ask the family to check in or call a doctor.
+- Validation method by design: never corrects, argues or tests memory, never bluntly announces a death, never makes promises.
+- The AI describes, rules decide: alert levels come from transparent, testable rules.
+- Consent of the legal representative (power of attorney / legal guardian) before any profile is stored; nothing is stored without it; no data is used for model training.
+- Emergency escalation for pain, falls, breathing problems and suicidal statements.
+- Open model on EU-based infrastructure, self-hostable for care providers.
+- Accessible UI: large type, voice in/out, keyboard navigation, screen-reader labels, reduced-motion support.
+- Known limits: voice input uses the browser's speech service (typing works everywhere); benchmark judge is an LLM, to be replaced by clinician review in pilots.
+
+## 6. Pitch slides
+[link after export]
+
+## 7. NVIDIA Nemotron bounty
+Anker is built on NVIDIA Nemotron end to end: Nemotron-3 Nano (via Nebius Token Factory) powers the mother-tongue companion, life-profile extraction and the daily caregiver report, and we benchmarked it against Nemotron-3 Super and a closed model. Nemotron is the right fit because a dementia companion talks for hours every day (cost per turn matters), must work in many languages, and handles highly sensitive health data – open weights let care homes keep that data under their own control.

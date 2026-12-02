@@ -1,0 +1,6 @@
+.vercel
+.env*
+node_modules
+bench/results*.json
+scripts/
+.claude

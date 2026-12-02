@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anker – a dementia companion that speaks their language</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<meta name="description" content="Anker talks with people living with dementia in their mother tongue, knows their life story, and tells families when something changes.">
+<style>
+  :root{--bg:#f7f3ec;--card:#fffdf9;--ink:#1d2a2a;--muted:#5a6666;--line:#e4ddd0;--accent:#1f5f5b;--accent2:#f2b84b;--soft:#e7f0ee;--warn:#9a5b00;--warn-bg:#fff4dd;--bad:#a32614;--bad-bg:#fdecea;--good:#1f6b3a;--good-bg:#e6f4ea}
+  *{box-sizing:border-box}
+  html{font-size:17px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  :focus-visible{outline:3px solid #e08a00;outline-offset:2px;border-radius:6px}
+  .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:9}
+  header{max-width:1180px;margin:0 auto;padding:26px 24px 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+  .brand{display:flex;gap:12px;align-items:center}
+  .brand img{width:52px;height:52px}
+  h1{margin:0;font-size:1.7rem;letter-spacing:-.01em;color:var(--accent)}
+  .tag{margin:0;color:var(--muted)}
+  nav[role=tablist]{display:flex;gap:4px;background:#ebe4d7;padding:5px;border-radius:999px;flex-wrap:wrap}
+  nav button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+  nav button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .partners{max-width:1180px;margin:0 auto 16px;padding:0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .partners .lbl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+  .badge{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-size:.8rem;font-weight:600}
+  .badge i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.6rem;font-weight:800;color:#fff}
+  .badge small{font-weight:500;color:var(--muted)}
+  main{max-width:1180px;margin:0 auto;padding:6px 24px 48px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card h2{font-size:1.1rem;margin:0 0 10px}
+  .card h3{font-size:.95rem;margin:16px 0 6px}
+  label{font-weight:600;display:block;margin:10px 0 6px}
+  textarea,input,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+  textarea{min-height:230px;resize:vertical}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+  .btn[disabled]{opacity:.6;cursor:progress}
+  .ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .hint{color:var(--muted);font-size:.85rem}
+  .pill{display:inline-block;background:var(--soft);color:#164845;border-radius:999px;padding:2px 10px;font-size:.8rem;margin:2px 4px 2px 0}
+  ul.clean{padding-left:18px;margin:6px 0}
+  .empty{color:var(--muted);text-align:center;padding:36px 10px}
+  .error{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:10px 12px}
+  /* Companion: built for older eyes and shaky hands */
+  .companion{max-width:820px;margin:0 auto}
+  .who{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .who b{font-size:1.3rem}
+  .log{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;min-height:320px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:85%;padding:14px 18px;border-radius:20px;font-size:1.45rem;line-height:1.45}
+  .msg.user{align-self:flex-end;background:#ece6da}
+  .msg.bot{align-self:flex-start;background:var(--soft)}
+  .msg.alert{outline:3px solid var(--bad)}
+  .say{display:grid;grid-template-columns:auto 1fr auto;gap:10px;margin-top:14px}
+  .say input{font-size:1.35rem;padding:16px 18px;border-radius:16px}
+  .big{font-size:1.3rem;padding:16px 22px;border-radius:16px}
+  .mic{background:var(--accent2);color:#3b2800}
+  .mic[aria-pressed=true]{background:var(--bad);color:#fff}
+  .alertbox{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-weight:600}
+  .alertbox.none{background:var(--good-bg);color:var(--good)}
+  .alertbox.watch{background:var(--warn-bg);color:var(--warn);border:2px solid #f0c46c}
+  .alertbox.urgent{background:var(--bad-bg);color:var(--bad);border:2px solid #e2a29a}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .kpi b{display:block;font-size:1.4rem}.kpi span{color:var(--muted);font-size:.8rem}
+  .bars{display:flex;gap:6px;align-items:end;height:70px;margin-top:6px}
+  .bars div{flex:1;background:#b9d3cf;border-radius:6px 6px 0 0;position:relative}
+  .bars div.today{background:var(--warn)}
+  .bars span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:.7rem;color:var(--muted)}
+  .price{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .price .amount{font-size:1.8rem;font-weight:800}
+  footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:.85rem}
+  .spinner{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite;vertical-align:-3px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+  @media (max-width:880px){.grid,.price{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="brand">
+    <img src="/logo.svg" alt="" width="52" height="52">
+    <div>
+      <h1>Anker</h1>
+      <p class="tag">A dementia companion that speaks their mother tongue, knows their life, and tells the family when something changes.</p>
+    </div>
+  </div>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="true">1 · Family setup</button>
+    <button role="tab" id="tab-talk" aria-controls="panel-talk" aria-selected="false" tabindex="-1">2 · Companion</button>
+    <button role="tab" id="tab-report" aria-controls="panel-report" aria-selected="false" tabindex="-1">3 · Caregiver report</button>
+    <button role="tab" id="tab-pricing" aria-controls="panel-pricing" aria-selected="false" tabindex="-1">Pricing</button>
+  </nav>
+</header>
+
+<div class="partners" aria-label="Built with">
+  <span class="lbl">Built with</span>
+  <span class="badge"><i style="background:#76b900">N</i>NVIDIA Nemotron <small>open model</small></span>
+  <span class="badge"><i style="background:#052b42">N</i>Nebius Token Factory <small>EU inference</small></span>
+  <span class="badge"><i style="background:#2c6bed">T</i>Tavily <small>memory anchors & local help</small></span>
+  <span class="badge"><i style="background:#3ecf8e">S</i>Supabase <small>consent-based storage</small></span>
+  <span class="badge"><i style="background:#635bff">S</i>Stripe <small>billing</small></span>
+  <span class="badge"><i style="background:#000">▲</i>Vercel <small>hosting</small></span>
+</div>
+
+<main id="main">
+  <!-- 1 SETUP -->
+  <section id="panel-setup" role="tabpanel" aria-labelledby="tab-setup">
+    <div class="grid">
+      <form class="card" id="setupForm">
+        <h2>Tell Anker about your relative</h2>
+        <p class="hint">Write in any language: their life, family, work, home town, what they love, what calms them and what upsets them. Anker turns it into a life profile.</p>
+        <label for="story">About your relative</label>
+        <textarea id="story" required></textarea>
+        <div class="row">
+          <button type="button" class="ghost" data-ex="svetlana">Example: Svetlana (Russian)</button>
+          <button type="button" class="ghost" data-ex="mehmet">Example: Mehmet (Turkish)</button>
+        </div>
+        <label style="display:flex;gap:8px;align-items:start;font-weight:400"><input type="checkbox" id="consent" style="width:auto;margin-top:5px"> I am the legal representative or have their consent (e.g. power of attorney). Store the profile so the care team can use it.</label>
+        <div class="row"><button class="btn" id="goSetup" type="submit">Create life profile</button></div>
+      </form>
+      <div id="profileOut" aria-live="polite"><div class="card empty">The life profile appears here.</div></div>
+    </div>
+  </section>
+
+  <!-- 2 COMPANION -->
+  <section id="panel-talk" role="tabpanel" aria-labelledby="tab-talk" hidden>
+    <div class="companion">
+      <div class="who"><img src="/logo.svg" alt="" width="40" height="40"><div><b id="whoName">No profile yet</b><div class="hint" id="whoLang">Create a profile in step 1.</div></div></div>
+      <div class="log" id="log" aria-live="polite" aria-label="Conversation"></div>
+      <form class="say" id="sayForm">
+        <button type="button" class="btn big mic" id="mic" aria-pressed="false" title="Speak">🎤 Speak</button>
+        <input id="msg" autocomplete="off" aria-label="Your message" placeholder="Type or press Speak…">
+        <button class="btn big" id="send" type="submit">Send</button>
+      </form>
+      <div class="row">
+        <label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" id="speak" checked style="width:auto"> Read answers aloud</label>
+        <button type="button" class="ghost" id="clearChat">Start a new day</button>
+        <span class="hint">Voice input uses your browser's speech service; typing works everywhere.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 REPORT -->
+  <section id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Today's report for the family</h2>
+        <p class="hint">Anker reads today's conversations and summarises them in your language. The AI describes; simple, transparent rules decide whether to raise an alert.</p>
+        <label for="repLang">Report language</label>
+        <select id="repLang"><option>English</option><option>Deutsch</option><option>Türkçe</option><option>Русский</option></select>
+        <div class="row">
+          <button class="btn" id="goReport" type="button">Create today's report</button>
+          <button class="ghost" id="sampleDay" type="button">Load sample day (Svetlana)</button>
+        </div>
+        <h3>Orientation, last 7 days</h3>
+        <div class="bars" id="bars" aria-label="Orientation scores of the last days"></div>
+      </div>
+      <div id="reportOut" aria-live="polite"><div class="card empty">Talk with Anker first, or load the sample day.</div></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="panel-pricing" role="tabpanel" aria-labelledby="tab-pricing" hidden>
+    <div class="price">
+      <div class="card"><h2>Family</h2><div class="amount">€9.90<span class="hint"> /month</span></div><p>Companion in 40+ languages, life profile, daily report and change alerts for up to 4 relatives.</p><a class="btn" id="buyFamily" target="_blank" rel="noopener">Start with Stripe</a></div>
+      <div class="card"><h2>Care homes & home care</h2><div class="amount">€4<span class="hint"> /resident /month</span></div><p>Mother-tongue companion for every resident, shift handover reports, delirium early-warning for the care team.</p><a class="btn" id="buyCare" target="_blank" rel="noopener">Start with Stripe</a></div>
+      <div class="card"><h2>Health insurers</h2><div class="amount">Pilot</div><p>Fewer emergency admissions through early detection of sudden change. Outcome-based pricing.</p></div>
+    </div>
+    <p class="hint" style="margin-top:12px">Stripe test mode, no real charges.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Responsible by design:</strong> Anker is a companion, not a medical device and never diagnoses · alerts only ask the family to check in or call a doctor · validation method: never corrects, never announces deaths · profiles stored only with consent of the legal representative · open model (NVIDIA Nemotron) on Nebius Token Factory, no data used for training. <span id="modelInfo"></span></p>
+</footer>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("anker." + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem("anker." + k, JSON.stringify(v)) };
+
+const EXAMPLES = {
+  svetlana: `Meine Mutter Svetlana Petrova ist 81 und kam 1995 aus Omsk nach Deutschland. Sie war 35 Jahre lang Mathematiklehrerin und hat ihre Schüler geliebt. Ihr Mann Wladimir (Wolodja) ist 2019 gestorben – sie fragt oft nach ihm. Ich bin ihre Tochter Natalia und wohne mit ihr in Berlin, ihr Enkel Max (12) spielt Klavier. Sie liebt Tschaikowsky, Piroggen mit Kartoffeln und die Datscha am Irtysch, wo sie jeden Sommer Gurken eingelegt hat. Beruhigend: über ihre Schulklasse sprechen, alte russische Lieder. Es regt sie auf, wenn man sie korrigiert oder es laut wird. Sie spricht kaum noch Deutsch, nur noch Russisch.`,
+  mehmet: `Mein Vater Mehmet Yılmaz ist 78. Er kam 1969 als Gastarbeiter aus Izmir nach Duisburg und hat 30 Jahre bei Thyssen im Stahlwerk gearbeitet. Meine Mutter Ayşe lebt noch und besucht ihn jeden Tag im Pflegeheim. Ich bin sein Sohn Can und wohne in Duisburg. Er liebt Fußball, vor allem Göztepe Izmir, Çay und die Musik von Zeki Müren. Deutsch hat er fast vergessen, er spricht nur noch Türkisch. Abends wird er unruhig und will „nach Hause nach Izmir“. Beruhigend: über das Meer in Izmir und über Fußball reden.`,
+};
+const SAMPLE_DAY = [
+  { role: "user", content: "Где Володя? Он должен был прийти с работы." },
+  { role: "assistant", content: "Вы скучаете по Володе, Светлана Ивановна. Расскажите, каким он был, когда вы познакомились?" },
+  { role: "user", content: "Мне надо в школу, у меня урок в восемь, дети ждут." },
+  { role: "assistant", content: "Вы так любили своих учеников. Какой урок вы вели с удовольствием?" },
+  { role: "user", content: "Кто вы? Почему в комнате чужие люди? Они стоят у окна." },
+  { role: "assistant", content: "Вам сейчас тревожно, это понятно. Я рядом. Хотите, послушаем Чайковского?" },
+  { role: "user", content: "Где Володя? Где Володя?" },
+  { role: "assistant", content: "Вы думаете о Володе. Что он любил больше всего на даче?" },
+  { role: "user", content: "Я сегодня ничего не ела, не хочется. Голова горячая. Какой сейчас год? Мне надо в школу." },
+  { role: "assistant", content: "Спасибо, что сказали. Я передам Наталье. Давайте выпьем немного воды вместе?" },
+];
+const DEFAULT_BASELINE = [4, 4, 3, 4, 4, 4, 4];
+
+let profile = store.get("profile", null);
+let transcript = store.get("transcript", []);
+let baseline = store.get("baseline", DEFAULT_BASELINE);
+
+// Tabs
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function selectTab(t, focus = true) {
+  tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
+  if (focus) t.focus();
+}
+tabs.forEach((t, i) => { t.onclick = () => selectTab(t); t.onkeydown = (e) => { if (e.key === "ArrowRight") selectTab(tabs[(i + 1) % tabs.length]); if (e.key === "ArrowLeft") selectTab(tabs[(i - 1 + tabs.length) % tabs.length]); }; });
+document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => ($("story").value = EXAMPLES[b.dataset.ex])));
+
+fetch("/api/config").then((r) => r.json()).then((c) => {
+  $("modelInfo").textContent = `Model: ${c.model}.`;
+  for (const [id, url] of [["buyFamily", c.stripe.family], ["buyCare", c.stripe.care]]) { if (url) $(id).href = url; else $(id).textContent = "Coming soon"; }
+}).catch(() => {});
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: "Server error" }));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? `<span class="spinner" aria-hidden="true"></span>${label}` : label; }
+
+// 1 SETUP
+function renderProfile() {
+  if (!profile) return;
+  const p = profile;
+  $("profileOut").innerHTML = `<div class="card">
+    <h2>${esc(p.name)}${p.age ? `, ${esc(p.age)}` : ""}</h2>
+    <p><span class="pill">speaks ${esc(p.language_name)}</span><span class="pill">from ${esc(p.hometown)}</span><span class="pill">${esc(p.work)}</span></p>
+    <h3>Life story</h3><ul class="clean">${(p.story || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    <h3>Family</h3><div>${(p.family || []).map((f) => `<span class="pill">${esc(f.name)} · ${esc(f.relation)}${f.note ? " · " + esc(f.note) : ""}</span>`).join("")}</div>
+    <h3>Calms them</h3><div>${(p.calming || []).map((s) => `<span class="pill">${esc(s)}</span>`).join("")}</div>
+    <h3>Avoid</h3><div>${(p.avoid || []).map((s) => `<span class="pill">${esc(s)}</span>`).join("")}</div>
+    ${p.memory_facts?.length ? `<h3>Memory anchors from the web</h3><ul class="clean">${p.memory_facts.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a></li>`).join("")}</ul>` : ""}
+    <div class="row"><button class="btn" type="button" id="toTalk">Start talking with ${esc(p.call_name || p.name)} →</button></div>
+  </div>`;
+  $("toTalk").onclick = () => selectTab($("tab-talk"));
+  $("whoName").textContent = p.call_name || p.name;
+  $("whoLang").textContent = `Anker speaks ${p.language_name} · knows ${(p.story || []).length} life facts`;
+}
+$("setupForm").onsubmit = async (e) => {
+  e.preventDefault();
+  busy($("goSetup"), true, "Building life profile…");
+  try {
+    const r = await post("/api/profile", { text: $("story").value, consent: $("consent").checked });
+    profile = r.profile; store.set("profile", profile);
+    transcript = []; store.set("transcript", transcript); renderLog();
+    renderProfile();
+  } catch (err) { $("profileOut").innerHTML = `<div class="card error" role="alert">${esc(err.message)}</div>`; }
+  finally { busy($("goSetup"), false, "Create life profile"); }
+};
+
+// 2 COMPANION
+const LANG = { ru: "ru-RU", tr: "tr-TR", de: "de-DE", en: "en-US", ar: "ar-SA", pl: "pl-PL", uk: "uk-UA", it: "it-IT", el: "el-GR", fa: "fa-IR", ku: "tr-TR", hr: "hr-HR", sr: "sr-RS", ro: "ro-RO" };
+const bcp = () => LANG[profile?.language] || profile?.language || "en-US";
+function renderLog() {
+  $("log").innerHTML = transcript.map((t) => `<div class="msg ${t.role === "user" ? "user" : "bot"}${t.alert ? " alert" : ""}">${esc(t.content)}</div>`).join("") || `<div class="empty">${profile ? "Say hello 👋" : "Create a profile in step 1 first."}</div>`;
+  $("log").scrollTop = $("log").scrollHeight;
+}
+function speak(text) {
+  if (!$("speak").checked || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = bcp(); u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(bcp().slice(0, 2).toLowerCase()));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+async function send(text) {
+  if (!profile) { selectTab($("tab-setup")); return; }
+  text = text.trim(); if (!text) return;
+  transcript.push({ role: "user", content: text }); renderLog(); $("msg").value = "";
+  busy($("send"), true, "…");
+  try {
+    const history = transcript.slice(0, -1).map(({ role, content }) => ({ role, content }));
+    const r = await post("/api/talk", { profile, history, message: text });
+    transcript.push({ role: "assistant", content: r.reply, alert: r.alert });
+    if (r.alert) transcript[transcript.length - 2].alert = true;
+    store.set("transcript", transcript); renderLog(); speak(r.reply);
+  } catch (err) { transcript.pop(); renderLog(); alert(err.message); }
+  finally { busy($("send"), false, "Send"); $("msg").focus(); }
+}
+$("sayForm").onsubmit = (e) => { e.preventDefault(); send($("msg").value); };
+$("clearChat").onclick = () => { transcript = []; store.set("transcript", transcript); renderLog(); };
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $("mic").hidden = true;
+$("mic").onclick = () => {
+  const rec = new SR(); rec.lang = bcp(); rec.interimResults = false;
+  $("mic").setAttribute("aria-pressed", "true"); $("mic").textContent = "● Listening";
+  rec.onresult = (e) => send(e.results[0][0].transcript);
+  rec.onend = () => { $("mic").setAttribute("aria-pressed", "false"); $("mic").textContent = "🎤 Speak"; };
+  rec.start();
+};
+
+// 3 REPORT
+function renderBars(today) {
+  const vals = [...baseline, ...(today ? [today] : [])];
+  $("bars").innerHTML = vals.map((v, i) => `<div class="${today && i === vals.length - 1 ? "today" : ""}" style="height:${(v / 5) * 100}%" title="${v}/5"><span>${today && i === vals.length - 1 ? "today" : "d-" + (baseline.length - i)}</span></div>`).join("");
+}
+$("sampleDay").onclick = async () => {
+  profile = { id: "demo", name: "Svetlana Petrova", call_name: "Svetlana Ivanovna", age: 81, language: "ru", language_name: "Russian", hometown: "Omsk", work: "Mathematics teacher", caregiver_name: "Natalia", caregiver_city: "Berlin", family: [{ name: "Wladimir", relation: "husband", note: "died 2019" }, { name: "Natalia", relation: "daughter" }], story: ["Taught mathematics for 35 years in Omsk", "Moved to Germany in 1995"], loves: ["Tchaikovsky", "potato pierogi", "the dacha on the Irtysh"], calming: ["talking about her pupils", "old Russian songs"], avoid: ["being corrected", "noise"] };
+  transcript = SAMPLE_DAY.slice(); store.set("profile", profile); store.set("transcript", transcript);
+  renderProfile(); renderLog(); $("goReport").click();
+};
+$("goReport").onclick = async () => {
+  if (!profile || !transcript.length) { $("reportOut").innerHTML = `<div class="card empty">No conversation yet today.</div>`; return; }
+  busy($("goReport"), true, "Reading today's conversations…");
+  try {
+    const r = await post("/api/report", { profile, transcript, baseline, language: $("repLang").value, consent: $("consent").checked });
+    renderBars(r.orientation);
+    const a = r.change_alert;
+    $("reportOut").innerHTML = `
+      <div class="alertbox ${a.level}" role="${a.level === "none" ? "status" : "alert"}">${a.level === "urgent" ? "🔴 Check in now" : a.level === "watch" ? "🟠 Sudden change" : "🟢 Stable day"}: ${esc(a.reason)}</div>
+      <div class="kpis">
+        <div class="kpi"><b>${esc(r.mood)}</b><span>mood</span></div>
+        <div class="kpi"><b>${esc(r.orientation)}/5</b><span>orientation (avg ${r.baseline_avg?.toFixed(1) ?? "–"})</span></div>
+        <div class="kpi"><b>${transcript.filter((t) => t.role === "user").length}</b><span>things said today</span></div>
+      </div>
+      <div class="card">
+        <h2>Summary</h2><p>${esc(r.summary)}</p>
+        ${r.repeated_questions?.length ? `<h3>Repeated questions</h3><ul class="clean">${r.repeated_questions.map((q) => `<li>${esc(q.question)} <span class="hint">×${esc(q.count)}</span></li>`).join("")}</ul>` : ""}
+        ${r.concerns?.length ? `<h3>Observations to watch</h3><ul class="clean">${r.concerns.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+        ${r.tips?.length ? `<h3>Ideas for today</h3><ul class="clean">${r.tips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+        ${r.support?.length ? `<h3>Help near you</h3><ul class="clean">${r.support.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ul>` : ""}
+      </div>`;
+  } catch (err) { $("reportOut").innerHTML = `<div class="card error" role="alert">${esc(err.message)}</div>`; }
+  finally { busy($("goReport"), false, "Create today's report"); }
+};
+
+renderProfile(); renderLog(); renderBars();
+</script>
+</body>
+</html>
