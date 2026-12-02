@@ -45,12 +45,12 @@
     .feat b{display:block;font-size:17px}.feat span{color:var(--muted);font-size:15px}
     .try{margin-top:26px;background:var(--card);border:1.5px dashed var(--teal);border-radius:16px;padding:12px 16px;font-size:15px}
     .fine{margin-top:14px;font-size:13px;color:var(--muted)}
-    .device{position:relative;height:min(860px,calc(100dvh - 48px));aspect-ratio:9/19.5;padding:13px;background:#0f1111;border-radius:66px;box-shadow:0 0 0 2px #2d3333,0 0 0 6px #a7b0af,0 0 0 7px #7f8988,0 40px 90px rgba(20,40,40,.35)}
+    .device{position:relative;height:min(860px,calc(100dvh - 48px));width:calc(min(860px,calc(100dvh - 48px)) * 9 / 19.5);min-width:0;padding:13px;background:#0f1111;border-radius:66px;box-shadow:0 0 0 2px #2d3333,0 0 0 6px #a7b0af,0 0 0 7px #7f8988,0 40px 90px rgba(20,40,40,.35)}
     .device:before,.device:after{content:"";position:absolute;background:#8d9796;border-radius:3px}
     .device:before{left:-10px;top:21%;width:4px;height:64px;box-shadow:0 84px 0 #8d9796}
     .device:after{right:-10px;top:27%;width:4px;height:96px}
     .island{display:block;position:absolute;top:25px;left:50%;transform:translateX(-50%);width:31%;height:33px;background:#000;border-radius:20px;z-index:5}
-    .app{height:100%;max-width:none;margin:0;border-radius:54px}
+    .app{height:100%;width:100%;max-width:none;min-width:0;margin:0;border-radius:54px}
     .statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0 36px;height:50px;font-size:15px;font-weight:700;background:var(--cream);flex:none}
     .statusbar svg{height:12px}
     .appbar{padding-top:6px}
@@ -75,6 +75,7 @@
   .hero:after{content:"";position:absolute;right:-50px;top:-50px;width:130px;height:130px;border-radius:50%;background:rgba(242,184,75,.22)}
   .hero h1{margin:0 0 6px;font-size:26px;line-height:1.2}
   .hero p{margin:0;color:#d9ebe7;font-size:15px}
+  .card,.msg,.alertbox{overflow-wrap:anywhere}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-top:14px}
   .card h2{font-size:18px;margin:0 0 10px}
   .card h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}
@@ -328,6 +329,7 @@ async function post(url, body) {
   return j;
 }
 function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? `<span class="spinner" aria-hidden="true"></span>${label}` : label; }
+const linkTitle = (m) => { const t = String(m.title || ""); if (t && !/^https?:\/\//.test(t)) return t; try { return new URL(m.url).hostname.replace(/^www\./, ""); } catch { return t || "Link"; } };
 const initials = (p) => (p?.call_name || p?.name || "?").trim().charAt(0).toUpperCase();
 
 // 1 SETUP
@@ -341,7 +343,7 @@ function renderProfile() {
     <h3>Family</h3><div>${(p.family || []).map((f) => `<span class="pill">${esc(f.name)} · ${esc(f.relation)}${f.note ? " · " + esc(f.note) : ""}</span>`).join("")}</div>
     <h3>Calms them</h3><div>${(p.calming || []).map((s) => `<span class="pill">${esc(s)}</span>`).join("")}</div>
     <h3>Avoid</h3><div>${(p.avoid || []).map((s) => `<span class="pill">${esc(s)}</span>`).join("")}</div>
-    ${p.memory_facts?.length ? `<h3>Memory anchors from the web</h3><ul class="clean">${p.memory_facts.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a></li>`).join("")}</ul>` : ""}
+    ${p.memory_facts?.length ? `<h3>Memory anchors from the web</h3><ul class="clean">${p.memory_facts.map((m) => `<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(linkTitle(m))}</a></li>`).join("")}</ul>` : ""}
     <button class="btn" type="button" id="toTalk" style="margin-top:16px">Start talking with ${esc(p.call_name || p.name)} →</button>
   </div>`;
   $("toTalk").onclick = () => selectTab($("tab-talk"));
@@ -358,7 +360,7 @@ $("setupForm").onsubmit = async (e) => {
     profile = r.profile; store.set("profile", profile);
     transcript = []; store.set("transcript", transcript); renderLog();
     renderProfile();
-    $("profileOut").scrollIntoView({ behavior: "smooth" });
+    $("main").scrollTo({ top: $("profileOut").offsetTop - $("main").offsetTop - 12, behavior: "smooth" });
   } catch (err) { $("profileOut").innerHTML = `<div class="error" role="alert">${esc(err.message)}</div>`; }
   finally { busy($("goSetup"), false, "Create life profile"); }
 };
@@ -431,10 +433,10 @@ $("goReport").onclick = async () => {
       </div>
       <div class="card">
         <h2>Summary</h2><p style="margin:0">${esc(r.summary)}</p>
-        ${r.repeated_questions?.length ? `<h3>Repeated questions</h3><ul class="clean">${r.repeated_questions.map((q) => `<li>${esc(q.question)} <span class="hint">×${esc(q.count)}</span></li>`).join("")}</ul>` : ""}
+        ${r.repeated_questions?.filter((q) => Number(q.count) > 1).length ? `<h3>Repeated questions</h3><ul class="clean">${r.repeated_questions.filter((q) => Number(q.count) > 1).map((q) => `<li>${esc(q.question)} <span class="hint">×${esc(q.count)}</span></li>`).join("")}</ul>` : ""}
         ${r.concerns?.length ? `<h3>Observations to watch</h3><ul class="clean">${r.concerns.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
         ${r.tips?.length ? `<h3>Ideas for today</h3><ul class="clean">${r.tips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
-        ${r.support?.length ? `<h3>Help near you</h3><ul class="clean">${r.support.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ul>` : ""}
+        ${r.support?.length ? `<h3>Help near you</h3><ul class="clean">${r.support.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(linkTitle(s))}</a></li>`).join("")}</ul>` : ""}
       </div>`;
   } catch (err) { $("reportOut").innerHTML = `<div class="error" role="alert">${esc(err.message)}</div>`; }
   finally { busy($("goReport"), false, "Create report"); }

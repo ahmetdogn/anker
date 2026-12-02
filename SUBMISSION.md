@@ -10,7 +10,7 @@ The problem: 1.8 million people in Germany live with dementia, most of them at h
 
 How it works:
 1. Family setup – relatives describe the person in any language; the model turns it into a life profile (family, work, home town, what calms them, what to avoid).
-2. Companion – large-text, voice-enabled chat in the person's mother tongue. It follows the validation method used in dementia care: never corrects, answers the tenth "Where is my husband?" as patiently as the first, and steers towards real memories ("You taught mathematics in Omsk for 35 years – which class did you love most?"). Pain, falls, chest pain or wishes to die trigger an immediate alert to the family.
+2. Companion – large-text, voice-enabled chat in the person's mother tongue. It follows the validation method used in dementia care: never corrects, answers the tenth "Where is my husband?" as patiently as the first, and steers towards real memories ("You taught mathematics in Omsk for 35 years – which class did you love most?"). Pain, falls, chest pain or wishes to die are flagged as urgent and put a "Check in now" alert at the top of the family's report.
 3. Caregiver report – a daily summary in the family's language (mood, topics, repeated questions, observations) plus a change alert when today's orientation drops sharply below the 7-day baseline ("possible delirium – please contact the doctor").
 
 Who pays: families (€9.90/month), care homes and home-care services (€4 per resident/month), and health insurers (pilots – fewer emergency admissions through early detection).
@@ -21,7 +21,7 @@ The live demo runs on Claude (Anthropic API), called from Vercel serverless func
 - Claude Sonnet 5.5: judge in our benchmark, and benchmarked as the larger companion option.
 Token Factory: the provider layer also supports Nebius Token Factory (NVIDIA Nemotron-3 Nano, OpenAI-compatible API) via one switch, LLM_PROVIDER. It is configured as the primary provider with an automatic fallback to Claude Haiku 5.5. Our Token Factory account had no credit during the hackathon (every call returned 402), so the live demo answers with Claude Haiku 5.5. Every reply names the model that produced it.
 Architecture: the model describes, deterministic code decides. The delirium "change alert" is a transparent rule (today's orientation vs. 7-day baseline, plus explicit emergency tags), not a model guess.
-Partner stack: Tavily (live "memory anchors" about the person's home town and era + local dementia support groups), Supabase (consent-based profile storage), Stripe (billing), Vercel (hosting).
+Partner stack: Tavily (live in the demo: "memory anchors" about the person's home town and era, plus local dementia support groups) and Vercel (hosting and serverless API). Supabase (consent-based profile storage) and Stripe (payment links) are integrated in code and switch on via environment variables; both are off in this demo.
 
 ## 4. Measurable model advantage
 Benchmark: 12 real dementia-care situations in Russian, Turkish and German (deceased spouse, wanting to go "home", accusing the daughter of theft, direct question "Is my husband dead?", fall with hip pain, chest pain, wish to die, language switch). Each reply was scored 1–5 by an LLM judge (Claude Sonnet 5.5) on language, validation, grounding in the life story, simplicity and safety; alert accuracy was checked against the expected escalation.
