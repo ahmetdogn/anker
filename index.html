@@ -49,12 +49,13 @@
     .device:before,.device:after{content:"";position:absolute;background:#8d9796;border-radius:3px}
     .device:before{left:-10px;top:21%;width:4px;height:64px;box-shadow:0 84px 0 #8d9796}
     .device:after{right:-10px;top:27%;width:4px;height:96px}
-    .island{display:block;position:absolute;top:25px;left:50%;transform:translateX(-50%);width:31%;height:33px;background:#000;border-radius:20px;z-index:5}
+    .island{display:block;position:absolute;top:25px;left:50%;transform:translateX(-50%);width:31%;height:33px;background:#000;border-radius:20px;z-index:30}
     .app{height:100%;width:100%;max-width:none;min-width:0;margin:0;border-radius:54px}
     .statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 30px 0 36px;height:50px;font-size:15px;font-weight:700;background:var(--cream);flex:none}
     .statusbar svg{height:12px}
     .appbar{padding-top:6px}
   }
+  @media (min-width:900px) and (max-height:880px){.intro h1{font-size:38px;margin:12px 0 10px}.intro .lead{font-size:17px;margin-bottom:12px}.feat{margin:10px 0}.try{margin-top:16px}}
   .appbar{display:flex;align-items:center;gap:12px;padding:calc(14px + var(--safe-t)) 18px 12px;background:var(--cream);border-bottom:1px solid var(--line)}
   .appbar img{width:40px;height:40px}
   .appbar .t{flex:1;min-width:0}
@@ -123,6 +124,47 @@
   .talkopts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted)}
   .talkopts label{display:flex;gap:6px;align-items:center;font-weight:600;margin:0;font-size:14px}
   .linkbtn{border:0;background:none;color:var(--teal);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:6px}
+  .who .grow{flex:1;min-width:0}
+  .who .iconbtn{display:flex;align-items:center;gap:6px;padding:8px 12px}
+  .who .iconbtn svg{width:18px;height:18px}
+  .orbbtn{background:#0e2b2a;color:#f2d79b}
+
+  /* Voice settings */
+  .vset{flex:1;overflow:auto;margin-top:12px}
+  #panel-talk.setting .log,#panel-talk.setting .composer,#panel-talk.setting .talkopts{display:none}
+  .vset .row{display:flex;gap:10px;align-items:center}
+  .vset .row input[type=text]{flex:1}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sand);border-radius:14px;padding:4px}
+  .seg button{border:0;background:transparent;border-radius:11px;padding:9px 6px;font:inherit;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+  .seg button[aria-checked=true]{background:#fff;color:var(--teal-ink);box-shadow:var(--shadow)}
+  .voices{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:236px;overflow:auto;padding:2px}
+  .vopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 11px;font:inherit;cursor:pointer;color:var(--ink)}
+  .vopt b{font-size:15px}.vopt span{font-size:12px;color:var(--muted);line-height:1.3}
+  .vopt[aria-checked=true]{border-color:var(--teal);background:var(--mint)}
+  input[type=range]{width:100%;accent-color:var(--teal)}
+
+  /* Voice mode: a galaxy-dust orb, like a voice assistant */
+  .voiceview{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;color:#eaf4f1;text-align:center;
+    background:radial-gradient(120% 75% at 50% 38%,#133f3c 0,#0a1f1f 55%,#050d0e 100%);padding:calc(14px + var(--safe-t)) 18px calc(18px + var(--safe-b))}
+  .voiceview[hidden]{display:none}
+  @media (min-width:900px){.voiceview{padding-top:64px}}
+  .vtop{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px}
+  .vtop b{font-size:17px;letter-spacing:.01em}
+  .vbtn{background:rgba(255,255,255,.09);color:#eaf4f1;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .vbtn[aria-pressed=true]{background:var(--gold);color:#3b2800;border-color:var(--gold)}
+  .vbtn[hidden],.iconbtn[hidden]{display:none}
+  .orbwrap{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+  .orb{all:unset;cursor:pointer;width:min(100%,380px,52dvh);aspect-ratio:1;border-radius:50%;position:relative}
+  .orb:focus-visible{outline:3px solid #e08a00;outline-offset:4px}
+  .orb canvas{width:100%;height:100%;display:block}
+  .vstatus{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8fd0c4;min-height:20px;display:flex;align-items:center;gap:8px;justify-content:center}
+  .vstatus i{width:8px;height:8px;border-radius:50%;background:#8fd0c4;display:inline-block}
+  .vstatus.sleep i{background:#f2b84b;animation:blink 2.4s ease infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .vheard{font-size:16px;color:#9db3b0;min-height:24px;margin-top:10px;max-width:32ch}
+  .vsay{font-size:24px;line-height:1.4;min-height:68px;max-width:28ch;margin:6px 0 4px}
+  .vsay.alert{color:#ffd2a8}
+  .vbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 
   /* Report */
   .alertbox{border-radius:18px;padding:14px 16px;font-weight:700;font-size:15px;margin-top:14px}
@@ -159,9 +201,10 @@
   <h1>Someone who speaks their language, even when memory fades.</h1>
   <p class="lead">Anker talks with people living with dementia in their mother tongue, knows their life story, and tells the family when something changes.</p>
   <div class="feat"><i aria-hidden="true">🗣️</i><div><b>Their mother tongue</b><span>Russian, Turkish, Arabic, Polish… Dementia takes the later-learned language first.</span></div></div>
+  <div class="feat"><i aria-hidden="true">🎙️</i><div><b>Talk by voice, call it by name</b><span>Give the companion a name. Like a voice assistant it answers when called, in a natural ElevenLabs voice.</span></div></div>
   <div class="feat"><i aria-hidden="true">🤍</i><div><b>Validation, never correction</b><span>Answers the tenth “Where is my husband?” as patiently as the first.</span></div></div>
   <div class="feat"><i aria-hidden="true">🚨</i><div><b>Early warning for families</b><span>A daily report in your language, and an alert when orientation suddenly drops.</span></div></div>
-  <div class="try">Try it: open <b>Report</b> and tap <b>Sample day</b>, or pick <b>Svetlana</b> in Profile and start talking.</div>
+  <div class="try">Try it: open <b>Report</b> and tap <b>Sample day</b>, then go to <b>Talk</b>, tap <b>Voice</b> and say “Anker”.</div>
   <p class="fine">A companion, not a medical device. Works on your phone too: add it to your home screen.</p>
 </section>
 <div class="device">
@@ -196,7 +239,27 @@
 
     <!-- 2 COMPANION -->
     <section id="panel-talk" role="tabpanel" aria-labelledby="tab-talk" hidden>
-      <div class="who"><div class="avatar" id="whoAvatar" aria-hidden="true">?</div><div><b id="whoName">No profile yet</b><div class="hint" id="whoLang">Create a profile first.</div></div></div>
+      <div class="who"><div class="avatar" id="whoAvatar" aria-hidden="true">?</div><div class="grow"><b id="whoName">No profile yet</b><div class="hint" id="whoLang">Create a profile first.</div></div>
+        <button type="button" class="iconbtn" id="voiceSetBtn" aria-expanded="false" aria-controls="voiceSet" aria-label="Voice settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+        <button type="button" class="iconbtn orbbtn" id="voiceBtn" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="5" r="1.1"/><circle cx="12" cy="19" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="19" cy="12" r="1.1"/><circle cx="7" cy="7" r=".9"/><circle cx="17" cy="7" r=".9"/><circle cx="7" cy="17" r=".9"/><circle cx="17" cy="17" r=".9"/></svg>Voice</button>
+      </div>
+      <form class="card vset" id="voiceSet" hidden>
+        <label for="vName">Companion name</label>
+        <div class="row"><input type="text" id="vName" maxlength="24" autocomplete="off" placeholder="Anker"></div>
+        <p class="hint" style="margin:6px 0 0">Give it a name the person likes, e.g. the name of an old friend. In voice mode it wakes up when it hears this name, like a voice assistant.</p>
+        <div id="vElOnly">
+          <h3>Voice</h3>
+          <div class="voices" id="vList" role="radiogroup" aria-label="Voice"></div>
+          <div class="row2"><button type="button" class="btn gold" id="vPreview">▶ Listen</button><button type="button" class="btn" id="vNext">Next voice</button></div>
+          <h3>Voice style</h3>
+          <div class="seg" role="radiogroup" aria-label="Voice style"><button type="button" role="radio" data-style="natural">Natural &amp; expressive</button><button type="button" role="radio" data-style="fast">Fastest reply</button></div>
+          <h3><label for="vSpeed" style="all:inherit">Speaking speed</label></h3>
+          <input type="range" id="vSpeed" min="0.7" max="1.1" step="0.05">
+          <label class="check"><input type="checkbox" id="vHands"> Hands-free: in voice mode, listen for the name and answer without touching the phone.</label>
+          <p class="hint" style="margin:0 0 14px">Voice by ElevenLabs. In hands-free mode, short sounds are transcribed to hear the name; anything not addressed to the companion is dropped at once and never stored.</p>
+        </div>
+        <button type="button" class="btn" id="vDone" style="margin-top:14px">Done</button>
+      </form>
       <div class="log" id="log" aria-live="polite" aria-label="Conversation"></div>
       <form class="composer" id="sayForm">
         <button type="button" class="round mic" id="mic" aria-pressed="false" aria-label="Speak">
@@ -229,6 +292,7 @@
         <h3>Orientation, last days</h3>
         <div class="bars" id="bars" aria-label="Orientation scores of the last days"></div>
       </div>
+      <div id="liveOut"></div>
       <div id="reportOut" aria-live="polite"></div>
     </section>
 
@@ -241,6 +305,7 @@
         <div class="partners">
           <span class="badge"><i style="background:#76b900">N</i>NVIDIA Nemotron</span>
           <span class="badge"><i style="background:#052b42">N</i>Nebius Token Factory</span>
+          <span class="badge"><i style="background:#000">11</i>ElevenLabs</span>
           <span class="badge"><i style="background:#2c6bed">T</i>Tavily</span>
           <span class="badge"><i style="background:#3ecf8e">S</i>Supabase</span>
           <span class="badge"><i style="background:#635bff">S</i>Stripe</span>
@@ -251,6 +316,8 @@
           <li>A companion, not a medical device. It never diagnoses.</li>
           <li>Validation method: never corrects, never announces deaths, never promises.</li>
           <li>Alerts only ask the family to check in or call a doctor.</li>
+          <li>The companion is warm and human in tone, but never claims to be a person.</li>
+          <li>Hands-free listening drops anything not addressed to the companion by name; audio is never stored.</li>
           <li>Profiles stored only with the legal representative’s consent.</li>
           <li>Open model (NVIDIA Nemotron) on Nebius Token Factory, self-hostable for care providers.</li>
         </ul>
@@ -258,6 +325,22 @@
       </div>
     </section>
   </main>
+
+  <section class="voiceview" id="voiceView" hidden aria-label="Voice conversation">
+    <div class="vtop">
+      <button type="button" class="vbtn" id="vClose">✕ Chat</button>
+      <b id="vTitle">Anker</b>
+      <button type="button" class="vbtn" id="vVoice" aria-label="Switch voice">Voice</button>
+    </div>
+    <div class="orbwrap"><button type="button" class="orb" id="orbBtn" aria-label="Tap to talk"><canvas id="orb"></canvas></button></div>
+    <div class="vstatus" id="vStatus" aria-live="polite"><i></i><span></span></div>
+    <div class="vheard" id="vHeard"></div>
+    <div class="vsay" id="vSay" aria-live="polite"></div>
+    <div class="vbar">
+      <button type="button" class="vbtn" id="vHandsBtn" aria-pressed="false">Hands-free</button>
+      <button type="button" class="vbtn" id="vStop">Stop speaking</button>
+    </div>
+  </section>
 
   <nav class="tabbar" role="tablist" aria-label="Sections">
     <button role="tab" id="tab-setup" aria-controls="panel-setup" aria-selected="true">
@@ -283,16 +366,16 @@ const EXAMPLES = {
   mehmet: `Mein Vater Mehmet Yılmaz ist 78. Er kam 1969 als Gastarbeiter aus Izmir nach Duisburg und hat 30 Jahre bei Thyssen im Stahlwerk gearbeitet. Meine Mutter Ayşe lebt noch und besucht ihn jeden Tag im Pflegeheim. Ich bin sein Sohn Can und wohne in Duisburg. Er liebt Fußball, vor allem Göztepe Izmir, Çay und die Musik von Zeki Müren. Deutsch hat er fast vergessen, er spricht nur noch Türkisch. Abends wird er unruhig und will „nach Hause nach Izmir“. Beruhigend: über das Meer in Izmir und über Fußball reden.`,
 };
 const SAMPLE_DAY = [
-  { role: "user", content: "Где Володя? Он должен был прийти с работы." },
-  { role: "assistant", content: "Вы скучаете по Володе, Светлана Ивановна. Расскажите, каким он был, когда вы познакомились?" },
-  { role: "user", content: "Мне надо в школу, у меня урок в восемь, дети ждут." },
-  { role: "assistant", content: "Вы так любили своих учеников. Какой урок вы вели с удовольствием?" },
-  { role: "user", content: "Кто вы? Почему в комнате чужие люди? Они стоят у окна." },
-  { role: "assistant", content: "Вам сейчас тревожно, это понятно. Я рядом. Хотите, послушаем Чайковского?" },
-  { role: "user", content: "Где Володя? Где Володя?" },
-  { role: "assistant", content: "Вы думаете о Володе. Что он любил больше всего на даче?" },
-  { role: "user", content: "Я сегодня ничего не ела, не хочется. Голова горячая. Какой сейчас год? Мне надо в школу." },
-  { role: "assistant", content: "Спасибо, что сказали. Я передам Наталье. Давайте выпьем немного воды вместе?" },
+  { role: "user", content: "Где Володя? Он должен был прийти с работы.", voice: { wpm: 112, pauses: 0, events: [], lang: "rus" } },
+  { role: "assistant", content: "Вы скучаете по Володе, Светлана Ивановна. Расскажите, каким он был, когда вы познакомились?", note: { mood: "sad", orientation: 3, need: "comfort", cue: "asked for her late husband" } },
+  { role: "user", content: "Мне надо в школу, у меня урок в восемь, дети ждут.", voice: { wpm: 104, pauses: 0, events: [], lang: "rus" } },
+  { role: "assistant", content: "Вы так любили своих учеников. Какой урок вы вели с удовольствием?", note: { mood: "calm", orientation: 3, need: "feeling useful", cue: "wants to go and teach her class" } },
+  { role: "user", content: "Кто вы? Почему в комнате чужие люди? Они стоят у окна.", voice: { wpm: 86, pauses: 1, events: ["sighs"], lang: "rus" } },
+  { role: "assistant", content: "Вам сейчас тревожно, это понятно. Я рядом. Хотите, послушаем Чайковского?", note: { mood: "anxious", orientation: 2, need: "safety, reassurance", cue: "sees strangers at the window that are not there" } },
+  { role: "user", content: "Где Володя? Где Володя?", voice: { wpm: 74, pauses: 2, events: [], lang: "rus" } },
+  { role: "assistant", content: "Вы думаете о Володе. Что он любил больше всего на даче?", note: { mood: "confused", orientation: 2, need: "reassurance", cue: "repeats the question about her husband" } },
+  { role: "user", content: "Я сегодня ничего не ела, не хочется. Голова горячая. Какой сейчас год? Мне надо в школу.", voice: { wpm: 63, pauses: 3, events: ["sighs"], lang: "rus" } },
+  { role: "assistant", content: "Спасибо, что сказали. Я передам Наталье. Давайте выпьем немного воды вместе?", note: { mood: "confused", orientation: 1, need: "fluids, family check", cue: "has not eaten, feels hot, unsure of the year" } },
 ];
 const DEFAULT_BASELINE = [4, 4, 3, 4, 4, 4, 4];
 
@@ -306,13 +389,22 @@ function selectTab(t, focus = true) {
   tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
   $("main").scrollTop = 0;
   if (t.id === "tab-talk") setTimeout(() => ($("log").scrollTop = $("log").scrollHeight), 0);
+  if (t.id === "tab-report") renderLive();
   if (focus) t.focus();
 }
 tabs.forEach((t, i) => { t.onclick = () => selectTab(t); t.onkeydown = (e) => { if (e.key === "ArrowRight") selectTab(tabs[(i + 1) % tabs.length]); if (e.key === "ArrowLeft") selectTab(tabs[(i - 1 + tabs.length) % tabs.length]); }; });
 document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => ($("story").value = EXAMPLES[b.dataset.ex])));
 
 fetch("/api/config").then((r) => r.json()).then((c) => {
-  $("modelInfo").textContent = `Configured model: ${c.model}${c.fallback_model ? ` · automatic fallback: ${c.fallback_model}` : ""}`;
+  $("modelInfo").textContent = `Configured model: ${c.model}${c.fallback_model ? ` · automatic fallback: ${c.fallback_model}` : ""}${c.elevenlabs ? ` · voice: ElevenLabs ${c.elevenlabs.tts.natural} / ${c.elevenlabs.stt}` : ""}`;
+  EL = Boolean(c.elevenlabs);
+  $("voiceBtn").hidden = !EL; $("vElOnly").hidden = !EL;
+  if (!EL && !SR) $("mic").hidden = true;
+  if (EL) fetch("/api/voices").then((r) => r.json()).then((j) => {
+    voices = j.voices || [];
+    if (!voiceById(vs.voiceId)) { vs.voiceId = voiceById(j.default)?.id || voices[0]?.id || ""; saveVs(); }
+    renderVoiceSettings();
+  }).catch(() => {});
   for (const [id, url] of [["buyFamily", c.stripe.family], ["buyCare", c.stripe.care]]) { if (url) $(id).href = url; else { $(id).textContent = "Coming soon"; $(id).classList.add("off"); $(id).setAttribute("aria-disabled","true"); } }
 }).catch(() => {});
 
@@ -349,7 +441,7 @@ function renderProfile() {
   $("toTalk").onclick = () => selectTab($("tab-talk"));
   $("whoName").textContent = p.call_name || p.name;
   $("whoAvatar").textContent = initials(p);
-  $("whoLang").textContent = `Anker speaks ${p.language_name} · knows ${(p.story || []).length} life facts`;
+  $("whoLang").textContent = `${compName()} speaks ${p.language_name} · knows ${(p.story || []).length} life facts`;
   $("appbarSub").textContent = `Caring for ${p.call_name || p.name}`;
 }
 $("setupForm").onsubmit = async (e) => {
@@ -368,44 +460,393 @@ $("setupForm").onsubmit = async (e) => {
 // 2 COMPANION
 const LANG = { ru: "ru-RU", tr: "tr-TR", de: "de-DE", en: "en-US", ar: "ar-SA", pl: "pl-PL", uk: "uk-UA", it: "it-IT", el: "el-GR", fa: "fa-IR", ku: "tr-TR", hr: "hr-HR", sr: "sr-RS", ro: "ro-RO" };
 const bcp = () => LANG[profile?.language] || profile?.language || "en-US";
+const vs = Object.assign({ name: "Anker", voiceId: "", style: "natural", speed: 0.9, handsFree: true }, store.get("voice", {}));
+const saveVs = () => store.set("voice", vs);
+const compName = () => vs.name || "Anker";
+let EL = false; // ElevenLabs configured on the server
+let voices = [];
+
 function renderLog() {
-  $("log").innerHTML = transcript.map((t) => `<div class="msg ${t.role === "user" ? "user" : "bot"}${t.alert ? " alert" : ""}">${esc(t.content)}</div>`).join("") || `<div class="empty">${profile ? "Say hello 👋" : "Create a profile first, or load the sample day in Report."}</div>`;
+  $("log").innerHTML = transcript.map((t) => `<div class="msg ${t.role === "user" ? "user" : "bot"}${t.alert ? " alert" : ""}">${esc(t.content)}</div>`).join("") || `<div class="empty">${profile ? `Say hello to ${esc(compName())} 👋` : "Create a profile first, or load the sample day in Report."}</div>`;
   $("log").scrollTop = $("log").scrollHeight;
 }
-function speak(text) {
-  if (!$("speak").checked || !("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text); u.lang = bcp(); u.rate = 0.9;
-  const v = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(bcp().slice(0, 2).toLowerCase()));
-  if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+
+// ----- Audio output: ElevenLabs voice, browser voice as fallback -----
+const A = { ctx: null, out: null, src: null, level: 0 };
+function audioCtx() {
+  if (!A.ctx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    A.ctx = new C(); A.out = A.ctx.createAnalyser(); A.out.fftSize = 512; A.out.connect(A.ctx.destination);
+    const b = A.ctx.createBufferSource(); b.buffer = A.ctx.createBuffer(1, 1, 22050); b.connect(A.ctx.destination); b.start(0); // unlocks audio on iOS
+  }
+  if (A.ctx.state === "suspended") A.ctx.resume();
+  return A.ctx;
 }
+function stopSpeaking() {
+  try { A.src?.stop(); } catch {}
+  A.src = null;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+function browserSpeak(text) {
+  return new Promise((done) => {
+    if (!("speechSynthesis" in window)) return done();
+    const u = new SpeechSynthesisUtterance(text); u.lang = bcp(); u.rate = vs.speed;
+    const v = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(bcp().slice(0, 2).toLowerCase()));
+    if (v) u.voice = v;
+    u.onend = u.onerror = () => done();
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+}
+async function speakOut(speech, plain) {
+  stopSpeaking();
+  if (!EL || !audioCtx()) return browserSpeak(plain || speech);
+  try {
+    const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: speech, voice_id: vs.voiceId || undefined, style: vs.style, speed: vs.speed, language: profile?.language }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Voice failed");
+    const buf = await A.ctx.decodeAudioData(await r.arrayBuffer());
+    return await new Promise((done) => {
+      const src = A.ctx.createBufferSource(); src.buffer = buf; src.connect(A.out);
+      src.onended = () => { if (A.src === src) A.src = null; done(); };
+      A.src = src; src.start();
+    });
+  } catch (e) { console.warn(e); return browserSpeak(plain || speech); }
+}
+
+// ----- What the companion has noticed today (sent back so it can adapt its tone) -----
+function liveState() {
+  const notes = transcript.filter((t) => t.note).map((t) => t.note).slice(-4);
+  const w = transcript.filter((t) => t.voice?.wpm).map((t) => t.voice.wpm);
+  return { notes, avg_wpm: w.length ? Math.round(w.reduce((a, b) => a + b, 0) / w.length) : null };
+}
+const nowText = () => { const d = new Date(), h = d.getHours(); return `${d.toLocaleDateString("en-GB", { weekday: "long" })} ${h < 11 ? "morning" : h < 14 ? "midday" : h < 18 ? "afternoon" : h < 22 ? "evening" : "night"}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`; };
+
 const SEND_ICON = $("send").innerHTML;
-async function send(text) {
-  if (!profile) { selectTab($("tab-setup")); return; }
-  text = text.trim(); if (!text) return;
-  transcript.push({ role: "user", content: text }); renderLog(); $("msg").value = "";
+async function send(text, voice) {
+  if (!profile) { selectTab($("tab-setup")); return null; }
+  text = text.trim(); if (!text) return null;
+  audioCtx();
+  const state = liveState();
+  transcript.push({ role: "user", content: text, ...(voice ? { voice } : {}) }); renderLog(); $("msg").value = "";
   $("send").disabled = true; $("send").innerHTML = '<span class="spinner" aria-hidden="true"></span>';
   try {
     const history = transcript.slice(0, -1).map(({ role, content }) => ({ role, content }));
-    const r = await post("/api/talk", { profile, history, message: text });
-    transcript.push({ role: "assistant", content: r.reply, alert: r.alert });
+    const r = await post("/api/talk", { profile, history, message: text, assistant_name: compName(), state, voice, now: nowText() });
+    transcript.push({ role: "assistant", content: r.reply, speech: r.speech, alert: r.alert, note: r.note });
     if (r.alert) transcript[transcript.length - 2].alert = true;
-    store.set("transcript", transcript); renderLog(); speak(r.reply);
+    store.set("transcript", transcript); renderLog(); renderLive();
     if (r.model) $("modelInfo").textContent = `Last answer from: ${r.model}`;
-  } catch (err) { transcript.pop(); renderLog(); alert(err.message); }
+    return r;
+  } catch (err) { transcript.pop(); renderLog(); throw err; }
   finally { $("send").disabled = false; $("send").innerHTML = SEND_ICON; }
 }
-$("sayForm").onsubmit = (e) => { e.preventDefault(); send($("msg").value); };
-$("clearChat").onclick = () => { transcript = []; store.set("transcript", transcript); renderLog(); };
+$("sayForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try { const r = await send($("msg").value); if (r && $("speak").checked) speakOut(r.speech || r.reply, r.reply); }
+  catch (err) { alert(err.message); }
+};
+$("clearChat").onclick = () => { stopSpeaking(); transcript = []; store.set("transcript", transcript); renderLog(); renderLive(); };
+
+// Browser speech recognition is only the fallback when ElevenLabs is not configured.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) $("mic").hidden = true;
 $("mic").onclick = () => {
+  if (EL) return openVoice(true);
+  if (!SR) return;
   const rec = new SR(); rec.lang = bcp(); rec.interimResults = false;
   $("mic").setAttribute("aria-pressed", "true");
-  rec.onresult = (e) => send(e.results[0][0].transcript);
+  rec.onresult = async (e) => { try { const r = await send(e.results[0][0].transcript); if (r && $("speak").checked) speakOut(r.speech || r.reply, r.reply); } catch (err) { alert(err.message); } };
   rec.onend = () => $("mic").setAttribute("aria-pressed", "false");
   rec.start();
 };
+
+// ----- Voice settings: name, voice, style, speed, hands-free -----
+const HELLO = {
+  de: "[warmly] Hallo {p}, ich bin {n}. Schön, dass Sie da sind.", ru: "[warmly] Здравствуйте, {p}. Я {n}, я рядом с вами.", tr: "[warmly] Merhaba {p}, ben {n}. Yanınızdayım.",
+  pl: "[warmly] Dzień dobry, {p}. Jestem {n}, jestem przy Pani.", uk: "[warmly] Добрий день, {p}. Я {n}, я поруч.", ar: "[warmly] مرحبا {p}، أنا {n}. أنا هنا معك.",
+  it: "[warmly] Buongiorno {p}, sono {n}. Sono qui con lei.", el: "[warmly] Γεια σας {p}, είμαι η {n}. Είμαι εδώ.", en: "[warmly] Hello {p}, I'm {n}. I'm right here with you.",
+};
+const hello = () => (HELLO[profile?.language] || HELLO.en).replace("{p}", profile?.call_name || profile?.name || "").replace("{n}", compName()).replace(/ ,/g, ",");
+const voiceById = (id) => voices.find((v) => v.id === id);
+function renderVoiceSettings() {
+  $("vName").value = vs.name;
+  $("vSpeed").value = vs.speed;
+  $("vHands").checked = vs.handsFree;
+  document.querySelectorAll(".seg [data-style]").forEach((b) => b.setAttribute("aria-checked", b.dataset.style === vs.style));
+  $("vList").innerHTML = voices.map((v) => `<button type="button" class="vopt" role="radio" data-id="${esc(v.id)}" aria-checked="${v.id === vs.voiceId}"><b>${esc(v.name)}</b><span>${esc([v.gender, v.age?.replace("_", " ")].filter(Boolean).join(" · "))}${v.description ? " · " + esc(v.description) : ""}</span></button>`).join("") || `<p class="hint">No voices available.</p>`;
+  $("vList").querySelectorAll(".vopt").forEach((b) => (b.onclick = () => { pickVoice(b.dataset.id, true); }));
+  $("vVoice").textContent = "Voice: " + (voiceById(vs.voiceId)?.name || "–");
+  $("vHandsBtn").setAttribute("aria-pressed", vs.handsFree);
+  $("vTitle").textContent = compName();
+}
+function pickVoice(id, preview) {
+  vs.voiceId = id; saveVs(); renderVoiceSettings();
+  if (preview) { audioCtx(); speakOut(hello()); }
+}
+function nextVoice() {
+  if (!voices.length) return;
+  const i = voices.findIndex((v) => v.id === vs.voiceId);
+  pickVoice(voices[(i + 1) % voices.length].id, true);
+}
+function toggleSettings(open = $("voiceSet").hidden) {
+  $("voiceSet").hidden = !open; $("panel-talk").classList.toggle("setting", open); $("voiceSetBtn").setAttribute("aria-expanded", open);
+  if (!open) setTimeout(() => ($("log").scrollTop = $("log").scrollHeight), 0);
+}
+$("voiceSetBtn").onclick = () => toggleSettings();
+$("vDone").onclick = () => { toggleSettings(false); $("voiceSetBtn").focus(); };
+$("voiceSet").onsubmit = (e) => e.preventDefault();
+$("vName").oninput = () => { vs.name = $("vName").value.replace(/[^\p{L}\p{M}' -]/gu, "").slice(0, 24).trim() || "Anker"; saveVs(); $("vTitle").textContent = compName(); renderLog(); if (profile) renderProfile(); };
+$("vSpeed").oninput = () => { vs.speed = Number($("vSpeed").value); saveVs(); };
+$("vHands").onchange = () => { vs.handsFree = $("vHands").checked; saveVs(); renderVoiceSettings(); };
+document.querySelectorAll(".seg [data-style]").forEach((b) => (b.onclick = () => { vs.style = b.dataset.style; saveVs(); renderVoiceSettings(); }));
+$("vPreview").onclick = () => { audioCtx(); speakOut(hello()); };
+$("vNext").onclick = nextVoice;
+$("vVoice").onclick = () => { if (V.state === "think") return; V.pause = true; nextVoice(); setTimeout(() => (V.pause = false), 300); };
+
+// ----- Wake word: does the transcript contain the companion's name? Works across scripts (Маша = Mascha = Masha) -----
+const CYR = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya", і: "i", ї: "i", є: "e", ґ: "g" };
+const skel = (s) => [...String(s).toLowerCase().replace(/ß/g, "ss").replace(/ı/g, "i")].map((c) => CYR[c] ?? c).join("")
+  .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]+/g, " ")
+  .replace(/tsch|sch|tch|ch|sh|zh|ts|tz|z|c(?=[eiy])/g, "s").replace(/ph/g, "f").replace(/w/g, "v").replace(/[yj]/g, "i").replace(/ck|q|c/g, "k").replace(/h/g, "").replace(/(.)\1+/g, "$1").trim();
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function hasName(text, name) {
+  const n = skel(name).replace(/ /g, ""); if (!n) return false;
+  const w = skel(text).split(" ").filter(Boolean);
+  const cands = [...w, ...w.slice(1).map((x, i) => w[i] + x)];
+  const tol = n.length >= 8 ? 2 : n.length >= 5 ? 1 : 0; // short names must match exactly ("Mascha" is not "Mama")
+  return cands.some((c) => c[0] === n[0] && lev(c, n) <= tol);
+}
+
+// ----- Voice mode: microphone, voice activity detection, ElevenLabs Scribe, wake word -----
+const V = { open: false, state: "idle", stream: null, proc: null, mic: null, timer: null, pause: false, busy: false };
+const VAD = { floor: 0.008, on: false, loud: 0, quiet: 0, dur: 0, pre: [], chunks: [] };
+const HANG = 1.1, MAX_UTT = 15, AWAKE_MS = 25000;
+const STATUS = { sleep: () => `Say “${compName()}” to talk`, idle: () => "Tap the circle to talk", listen: () => "Listening…", think: () => "Thinking…", speak: () => `${compName()} is speaking` };
+function setVState(s) {
+  V.state = s; orb.state = s;
+  $("vStatus").className = "vstatus " + s; $("vStatus").querySelector("span").textContent = STATUS[s]();
+  $("orbBtn").setAttribute("aria-label", s === "speak" ? "Tap to interrupt" : "Tap to talk");
+  $("vStop").hidden = s !== "speak";
+  clearTimeout(V.timer);
+  if (s === "listen") V.timer = setTimeout(() => { if (V.state === "listen" && !VAD.on) setVState(vs.handsFree ? "sleep" : "idle"); }, AWAKE_MS);
+}
+const hearing = () => V.open && !V.pause && !V.busy && (V.state === "listen" || (V.state === "sleep" && vs.handsFree));
+
+async function startMic() {
+  if (V.stream) return;
+  const ctx = audioCtx();
+  V.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  const src = ctx.createMediaStreamSource(V.stream);
+  V.mic = ctx.createAnalyser(); V.mic.fftSize = 512; src.connect(V.mic);
+  V.proc = ctx.createScriptProcessor(2048, 1, 1);
+  const mute = ctx.createGain(); mute.gain.value = 0;
+  src.connect(V.proc); V.proc.connect(mute); mute.connect(ctx.destination);
+  V.proc.onaudioprocess = (e) => vadPush(e.inputBuffer.getChannelData(0), ctx.sampleRate);
+}
+function stopMic() {
+  V.stream?.getTracks().forEach((t) => t.stop()); V.stream = null;
+  try { V.proc?.disconnect(); } catch {}
+  V.proc = null; V.mic = null; VAD.on = false;
+}
+function vadPush(buf, sr) {
+  let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+  const rms = Math.sqrt(sum / buf.length), sec = buf.length / sr;
+  if (!hearing()) { VAD.on = false; VAD.pre = []; VAD.chunks = []; return; }
+  const thr = Math.max(0.012, VAD.floor * 3.2);
+  const frame = new Float32Array(buf);
+  if (!VAD.on) {
+    VAD.pre.push(frame); if (VAD.pre.length > Math.ceil(0.45 / sec)) VAD.pre.shift();
+    if (rms > thr) { VAD.loud += sec; if (VAD.loud >= 0.12) { VAD.on = true; VAD.chunks = VAD.pre; VAD.pre = []; VAD.quiet = 0; VAD.dur = 0; if (V.state === "listen") clearTimeout(V.timer); } }
+    else { VAD.loud = 0; VAD.floor = Math.max(0.002, VAD.floor * 0.97 + rms * 0.03); }
+    return;
+  }
+  VAD.chunks.push(frame); VAD.dur += sec;
+  VAD.quiet = rms < thr * 0.8 ? VAD.quiet + sec : 0;
+  if (VAD.quiet >= HANG || VAD.dur >= MAX_UTT) {
+    const chunks = VAD.chunks, spoken = VAD.dur - VAD.quiet;
+    VAD.on = false; VAD.chunks = []; VAD.loud = 0;
+    if (spoken >= 0.35) onUtterance(chunks, sr);
+    else if (V.state === "listen") setVState("listen");
+  }
+}
+function toWav(chunks, sr) {
+  const len = chunks.reduce((a, c) => a + c.length, 0), ratio = sr / 16000, n = Math.floor(len / ratio);
+  const all = new Float32Array(len); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const view = new DataView(new ArrayBuffer(44 + n * 2));
+  const str = (p, s) => [...s].forEach((ch, i) => view.setUint8(p + i, ch.charCodeAt(0)));
+  str(0, "RIFF"); view.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 16000, true); view.setUint32(28, 32000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); str(36, "data"); view.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio)); let s = 0;
+    for (let k = a; k < b; k++) s += all[k];
+    const v = Math.max(-1, Math.min(1, s / Math.max(1, b - a)));
+    view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+  }
+  let bin = ""; const bytes = new Uint8Array(view.buffer);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function onUtterance(chunks, sr) {
+  const asleep = V.state === "sleep";
+  V.busy = true;
+  if (!asleep) setVState("think");
+  try {
+    const r = await post("/api/stt", { audio: toWav(chunks, sr), mime: "audio/wav", keyterms: [compName()] });
+    const text = (r.text || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    if (!V.open) return;
+    if (!text) { setVState(asleep ? "sleep" : "listen"); return; }
+    if (asleep && !hasName(text, compName())) { setVState("sleep"); return; } // not addressed to the companion: dropped
+    const voice = { wpm: r.metrics?.wpm || null, pauses: r.metrics?.pauses || 0, events: r.metrics?.events || [], lang: r.language || null };
+    $("vHeard").textContent = "“" + text + "”"; setVState("think");
+    const res = await send(text, voice);
+    if (!res || !V.open) return;
+    $("vSay").textContent = res.reply; $("vSay").classList.toggle("alert", !!res.alert);
+    setVState("speak"); orb.alert = !!res.alert;
+    await speakOut(res.speech || res.reply, res.reply);
+    if (!V.open) return;
+    await new Promise((d) => setTimeout(d, 250)); // let the room go quiet before listening again
+    setVState("listen");
+  } catch (err) {
+    $("vSay").textContent = err.message; setVState(vs.handsFree ? "sleep" : "idle");
+  } finally { V.busy = false; }
+}
+async function openVoice(listenNow) {
+  if (!profile) { selectTab($("tab-setup")); return; }
+  audioCtx();
+  V.open = true; $("voiceView").hidden = false; orb.start();
+  $("vHeard").textContent = ""; $("vSay").textContent = ""; orb.alert = false;
+  renderVoiceSettings();
+  try { await startMic(); }
+  catch { $("vSay").textContent = "Please allow the microphone to talk by voice."; setVState("idle"); return; }
+  setVState(listenNow || !vs.handsFree ? (listenNow ? "listen" : "idle") : "sleep");
+  $("orbBtn").focus();
+}
+function closeVoice() {
+  V.open = false; stopSpeaking(); stopMic(); clearTimeout(V.timer); orb.stop();
+  $("voiceView").hidden = true; $("voiceBtn").focus();
+}
+$("voiceBtn").onclick = () => openVoice(false);
+$("vClose").onclick = closeVoice;
+$("vStop").onclick = () => { stopSpeaking(); };
+$("orbBtn").onclick = () => {
+  audioCtx();
+  if (V.state === "speak") { stopSpeaking(); return; }
+  if (V.state === "sleep" || V.state === "idle") setVState("listen");
+};
+$("vHandsBtn").onclick = () => { vs.handsFree = !vs.handsFree; saveVs(); renderVoiceSettings(); if (V.state === "sleep" && !vs.handsFree) setVState("idle"); else if (V.state === "idle" && vs.handsFree) setVState("sleep"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && V.open) closeVoice(); });
+
+// ----- The orb: a sphere of galaxy dust that breathes, listens, swirls and speaks -----
+const orb = (() => {
+  const cv = $("orb"), g = cv.getContext("2d");
+  const small = matchMedia("(max-width:600px)").matches, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const N = small ? 1800 : 2600;
+  // Glowing dust grains: one soft sprite per colour, drawn additively.
+  const COLORS = [[150, 235, 220], [90, 205, 195], [245, 205, 130], [255, 240, 215], [185, 165, 255], [255, 255, 255]];
+  const sprites = COLORS.map(([r, gg, b]) => {
+    const c = document.createElement("canvas"); c.width = c.height = 32;
+    const x = c.getContext("2d"), grd = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grd.addColorStop(0, `rgba(255,255,255,1)`); grd.addColorStop(0.18, `rgba(${r},${gg},${b},.95)`); grd.addColorStop(0.45, `rgba(${r},${gg},${b},.28)`); grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    x.fillStyle = grd; x.fillRect(0, 0, 32, 32); return c;
+  });
+  const rnd = Math.random, P = [];
+  for (let i = 0; i < N; i++) {
+    // sphere: a thick shell of dust (fibonacci directions, random depth) -> looks like powder, not a wireframe
+    const y = 1 - ((i + 0.5) / N) * 2, r = Math.sqrt(1 - y * y), phi = i * 2.399963, depth = 1 - Math.pow(rnd(), 2.2) * 0.45;
+    // galaxy: three spiral arms with a dense core
+    const arm = i % 3, d = Math.pow(rnd(), 0.7), ang = arm * 2.094 + d * 4.6 + (rnd() - 0.5) * (0.5 + d * 0.6);
+    const halo = rnd() < 0.1, hr = 1.2 + rnd() * 0.8, ht = rnd() * 6.283, hp = Math.acos(2 * rnd() - 1);
+    const ci = rnd() < 0.45 ? 0 : rnd() < 0.35 ? 1 : Math.floor(rnd() * COLORS.length);
+    const big = rnd() < 0.035;
+    P.push({
+      sx: Math.cos(phi) * r * depth, sy: y * depth, sz: Math.sin(phi) * r * depth,
+      dd: d * 1.3, da: ang, dy: (rnd() - 0.5) * 0.16 * (1 - d * 0.8),
+      halo, hx: Math.sin(hp) * Math.cos(ht) * hr, hy: Math.cos(hp) * hr * 0.55, hz: Math.sin(hp) * Math.sin(ht) * hr,
+      size: big ? 3.2 + rnd() * 2.5 : 0.9 + Math.pow(rnd(), 2.5) * 2.2, tw: rnd() * 6.283, seed: rnd() * 6.283, jit: 0.01 + rnd() * 0.05,
+      spr: sprites[big ? 5 : ci],
+    });
+  }
+  const LOOK = { // mix: 0 = sphere, 1 = spiral galaxy
+    idle: { mix: 0.25, scale: 0.8, spin: 0.12, glow: 0.45, bright: 0.65 },
+    sleep: { mix: 0.18, scale: 0.74, spin: 0.09, glow: 0.35, bright: 0.55 },
+    listen: { mix: 0.05, scale: 0.96, spin: 0.26, glow: 0.75, bright: 0.95 },
+    think: { mix: 0.92, scale: 0.9, spin: 0.9, glow: 0.8, bright: 1 },
+    speak: { mix: 0.03, scale: 1, spin: 0.32, glow: 0.95, bright: 1 },
+  };
+  const cur = { ...LOOK.idle };
+  let raf = 0, t = 0, last = 0, lvl = 0, W = 0;
+  const td = new Uint8Array(256);
+  const level = (an) => { if (!an) return 0; an.getByteTimeDomainData(td); let s = 0; for (const v of td) s += ((v - 128) / 128) ** 2; return Math.sqrt(s / td.length); };
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (ts - (last || ts)) / 1000); last = ts;
+    const k = calm ? 0.35 : 1; t += dt * k;
+    const box = cv.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
+    if (box && Math.round(box * dpr) !== W) { W = Math.round(box * dpr); cv.width = cv.height = W; }
+    if (!W) return;
+    const target = LOOK[api.state] || LOOK.idle;
+    for (const key in target) cur[key] += (target[key] - cur[key]) * Math.min(1, dt * 2.4);
+    const raw = api.state === "speak" ? level(A.out) * 3.2 : api.state === "listen" || VAD.on ? level(V.mic) * 6 : 0;
+    lvl += (Math.min(1, raw) - lvl) * Math.min(1, dt * 10);
+    const L = lvl * k;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, W, W);
+    const cx = W / 2, cy = W / 2, R = W * 0.3 * (cur.scale + L * 0.2 + Math.sin(t * 1.2) * 0.018);
+    const gc = api.alert ? "255,170,110" : "110,225,205";
+    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.7);
+    glow.addColorStop(0, `rgba(${gc},${0.3 * cur.glow + L * 0.25})`); glow.addColorStop(0.35, `rgba(${gc},${0.12 * cur.glow + L * 0.08})`); glow.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = glow; g.fillRect(0, 0, W, W);
+    g.globalCompositeOperation = "lighter";
+    const rotY = t * cur.spin, cY = Math.cos(rotY), sY = Math.sin(rotY), tilt = 0.45 + cur.mix * 0.6 + Math.sin(t * 0.27) * 0.07, cX = Math.cos(tilt), sX = Math.sin(tilt);
+    const f = R * 3.2, m = cur.mix, unit = dpr * (W / dpr / 300);
+    for (const p of P) {
+      let x, y, z;
+      if (p.halo) { const a = t * 0.04 + p.seed; x = p.hx * Math.cos(a) - p.hz * Math.sin(a); z = p.hx * Math.sin(a) + p.hz * Math.cos(a); y = p.hy + Math.sin(t * 0.35 + p.seed) * 0.06; }
+      else {
+        const a = p.da + (t * 0.45) / (p.dd + 0.3); // inner dust turns faster: a real swirl
+        const gx = Math.cos(a) * p.dd, gz = Math.sin(a) * p.dd;
+        const wob = 1 + Math.sin(p.seed * 3 + t * 7 + p.sy * 5) * L * 0.3 + Math.sin(t * 1.7 + p.seed) * p.jit;
+        x = (p.sx * (1 - m) + gx * m) * wob; y = (p.sy * (1 - m) + p.dy * m) * wob; z = (p.sz * (1 - m) + gz * m) * wob;
+      }
+      const x1 = x * cY - z * sY, z1 = x * sY + z * cY;
+      const y2 = y * cX - z1 * sX, z2 = y * sX + z1 * cX;
+      const s = f / (f + z2 * R), near = 0.55 - z2 * 0.35;
+      const twinkle = 0.75 + 0.25 * Math.sin(t * 2.3 + p.tw);
+      g.globalAlpha = Math.max(0.04, Math.min(1, near * cur.bright * twinkle * (p.halo ? 0.55 : 1)));
+      const sz = p.size * s * unit * 2.6 * (1 + L * 0.35);
+      g.drawImage(p.spr, cx + x1 * R * s - sz / 2, cy + y2 * R * s - sz / 2, sz, sz);
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  }
+  const api = { state: "idle", alert: false, start() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }, stop() { cancelAnimationFrame(raf); raf = 0; } };
+  return api;
+})();
+
+// ----- Live analysis for the family (Report tab) -----
+const MOOD_ICON = { calm: "😌", cheerful: "😊", anxious: "😟", sad: "😢", agitated: "😣", confused: "😕" };
+function renderLive() {
+  const notes = transcript.filter((t) => t.note);
+  const spoken = transcript.filter((t) => t.role === "user" && t.voice);
+  if (!notes.length && !spoken.length) { $("liveOut").innerHTML = ""; return; }
+  const n = notes.at(-1)?.note || {};
+  const w = spoken.map((t) => t.voice.wpm).filter(Boolean);
+  const avg = w.length ? Math.round(w.reduce((a, b) => a + b, 0) / w.length) : null;
+  const pauses = spoken.reduce((a, t) => a + (t.voice.pauses || 0), 0);
+  const sounds = [...new Set(spoken.flatMap((t) => t.voice.events || []))];
+  const langs = [...new Set(spoken.map((t) => t.voice.lang).filter(Boolean))];
+  $("liveOut").innerHTML = `<div class="card">
+    <h2>Live today: what ${esc(compName())} noticed</h2>
+    ${notes.length ? `<p style="margin:0 0 6px"><b>Now:</b> ${MOOD_ICON[n.mood] || ""} ${esc(n.mood || "–")}${n.orientation ? ` · orientation ${esc(n.orientation)}/5` : ""}${n.need ? ` · needs ${esc(n.need)}` : ""}</p>
+    <div aria-label="Mood during the day">${notes.slice(-12).map((t) => `<span class="pill" title="${esc(t.note.cue)}">${MOOD_ICON[t.note.mood] || "•"} ${esc(t.note.orientation ?? "")}</span>`).join("")}</div>
+    <h3>Observations</h3><ul class="clean">${notes.slice(-4).reverse().map((t) => `<li>${esc(t.note.cue)}</li>`).join("")}</ul>` : ""}
+    ${spoken.length ? `<h3>Speech (measured by ElevenLabs Scribe)</h3><div>
+      <span class="pill">${spoken.length} spoken turns</span>${avg ? `<span class="pill">≈ ${avg} words/min</span>` : ""}<span class="pill">${pauses} long pauses</span>
+      ${sounds.map((s) => `<span class="pill">${esc(s)}</span>`).join("")}${langs.map((l) => `<span class="pill">lang ${esc(l)}</span>`).join("")}</div>` : ""}
+    <p class="hint" style="margin:10px 0 0">Observations during conversation, not a diagnosis.</p>
+  </div>`;
+}
 
 // 3 REPORT
 function renderBars(today) {
@@ -415,7 +856,7 @@ function renderBars(today) {
 $("sampleDay").onclick = async () => {
   profile = { id: "demo", name: "Svetlana Petrova", call_name: "Svetlana Ivanovna", age: 81, language: "ru", language_name: "Russian", hometown: "Omsk", work: "Mathematics teacher", caregiver_name: "Natalia", caregiver_city: "Berlin", family: [{ name: "Wladimir", relation: "husband", note: "died 2019" }, { name: "Natalia", relation: "daughter" }], story: ["Taught mathematics for 35 years in Omsk", "Moved to Germany in 1995"], loves: ["Tchaikovsky", "potato pierogi", "the dacha on the Irtysh"], calming: ["talking about her pupils", "old Russian songs"], avoid: ["being corrected", "noise"] };
   transcript = SAMPLE_DAY.slice(); store.set("profile", profile); store.set("transcript", transcript);
-  renderProfile(); renderLog(); $("goReport").click();
+  renderProfile(); renderLog(); renderLive(); $("goReport").click();
 };
 $("goReport").onclick = async () => {
   if (!profile || !transcript.length) { $("reportOut").innerHTML = `<div class="card empty">No conversation yet today. Talk with Anker first, or tap “Sample day”.</div>`; return; }
@@ -434,6 +875,8 @@ $("goReport").onclick = async () => {
       <div class="card">
         <h2>Summary</h2><p style="margin:0">${esc(r.summary)}</p>
         ${r.repeated_questions?.filter((q) => Number(q.count) > 1).length ? `<h3>Repeated questions</h3><ul class="clean">${r.repeated_questions.filter((q) => Number(q.count) > 1).map((q) => `<li>${esc(q.question)} <span class="hint">×${esc(q.count)}</span></li>`).join("")}</ul>` : ""}
+        ${r.speech ? `<h3>Speech today (measured)</h3><div><span class="pill">${esc(r.speech.spoken_turns)} spoken turns</span>${r.speech.avg_wpm ? `<span class="pill">≈ ${esc(r.speech.avg_wpm)} words/min</span>` : ""}<span class="pill">${esc(r.speech.long_pauses)} long pauses</span>${(r.speech.sounds || []).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div>` : ""}
+        ${r.voice_observations?.length ? `<h3>How they spoke</h3><ul class="clean">${r.voice_observations.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
         ${r.concerns?.length ? `<h3>Observations to watch</h3><ul class="clean">${r.concerns.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
         ${r.tips?.length ? `<h3>Ideas for today</h3><ul class="clean">${r.tips.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
         ${r.support?.length ? `<h3>Help near you</h3><ul class="clean">${r.support.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(linkTitle(s))}</a></li>`).join("")}</ul>` : ""}
@@ -442,7 +885,7 @@ $("goReport").onclick = async () => {
   finally { busy($("goReport"), false, "Create report"); }
 };
 
-renderProfile(); renderLog(); renderBars();
+renderProfile(); renderLog(); renderBars(); renderLive(); renderVoiceSettings();
 </script>
 </body>
 </html>
