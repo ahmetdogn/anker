@@ -4,10 +4,16 @@
 
 <p align="center">
 <b>A dementia companion that speaks the person's mother tongue, knows their real life story, and tells the family when something changes.</b><br>
-<a href="https://anker-eta.vercel.app">Live demo</a> · Built in one day at <b>Accel AI Innovate: Berlin</b> (2 Dec 2026)
+<a href="https://anker-eta.vercel.app">Live demo</a> · <a href="https://youtu.be/2qFPBOmFDhA">Demo video</a> · Built in one day at <b>Accel AI Innovate: Berlin</b> (2 Dec 2026)
 </p>
 
 ---
+
+## Demo video
+
+[![Anker demo video on YouTube](https://img.youtube.com/vi/2qFPBOmFDhA/hqdefault.jpg)](https://youtu.be/2qFPBOmFDhA)
+
+▶️ Watch on YouTube: https://youtu.be/2qFPBOmFDhA
 
 ## The problem
 
