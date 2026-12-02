@@ -94,10 +94,34 @@ export async function buildProfile(text) {
 }
 
 // ---------- 2) The companion ----------
-export function companionSystem(p) {
+// The family can give the companion its own name; the person calls it by that name, like a voice assistant.
+export const cleanName = (n) => String(n || "").replace(/[^\p{L}\p{M}' -]/gu, "").trim().slice(0, 24) || "Anker";
+const MOODS = ["calm", "cheerful", "anxious", "sad", "agitated", "confused"];
+const short = (s, n = 80) => String(s ?? "").replace(/[\r\n]+/g, " ").slice(0, n);
+
+// What the companion noticed earlier today (its own private notes, sent back by the app) plus how this
+// utterance sounded (from ElevenLabs Scribe). Lets it adapt its tone, like a person who pays attention.
+function stateLines(state = {}, voice) {
+  const notes = (Array.isArray(state.notes) ? state.notes : []).slice(-4).filter((n) => n && typeof n === "object");
+  const out = [];
+  if (notes.length) out.push("Your own private notes from earlier today: " + notes.map((n) => `${short(n.mood, 12)}${n.need ? " (needs " + short(n.need, 40) + ")" : ""}${n.cue ? ": " + short(n.cue) : ""}`).join(" -> "));
+  if (voice && typeof voice === "object") {
+    const v = [];
+    if (Number(voice.wpm)) v.push(`speaking at about ${Math.round(voice.wpm)} words per minute${Number(state.avg_wpm) ? ` (earlier today ${Math.round(state.avg_wpm)})` : ""}`);
+    if (Number(voice.pauses)) v.push(`${Number(voice.pauses)} long pause(s) while speaking`);
+    if (Array.isArray(voice.events) && voice.events.length) v.push("sounds heard: " + voice.events.slice(0, 3).map((e) => short(e, 20)).join(", "));
+    if (v.length) out.push("How they just sounded: " + v.join("; ") + ". Use this only to adjust your tone, never mention it.");
+  }
+  return out.join("\n");
+}
+
+export function companionSystem(p, opts = {}) {
+  const name = cleanName(opts.assistantName);
+  const who = p.call_name || p.name;
   const fam = (p.family || []).map((f) => `${f.name} (${f.relation}${f.note ? ", " + f.note : ""})`).join("; ");
+  const extra = stateLines(opts.state, opts.voice);
   return `/no_think
-You are "Anker", a warm companion for ${p.call_name || p.name}, who lives with dementia.
+You are "${name}", a warm companion for ${who}, who lives with dementia. ${who} calls you "${name}".
 Speak ${p.language_name || "the person's language"} by default. If they write in another language, answer in the language they used.
 Validation method (Naomi Feil) – follow strictly:
 - Never correct, argue, quiz their memory or say "you already asked". Answer repeated questions patiently every time, as if for the first time.
@@ -105,18 +129,47 @@ Validation method (Naomi Feil) – follow strictly:
 - If they want to "go home" or ask for a person, do not contradict and do not promise the person will come. Ask about that person or place with warmth. Do not announce deaths.
 - 1 to 3 short, simple sentences. At most one easy question. Respectful adult tone, never childish.
 - Never give medical advice. If they mention pain, a fall, chest pain, breathing problems, feeling very sick, or wanting to hurt themselves: say calmly that you will tell ${p.caregiver_name || "the family"} right away, and end your message with the tag [ALERT].
+Be human in how you talk, like a kind, familiar person sitting next to them, not like a machine:
+- Spoken, natural language with small reactions their language uses ("oh", "mm", "ach"). Vary your words; do not reuse the same sentence today.
+- Feel with them: glad when they are glad, soft and slow when they are anxious or sad, gently amused when they joke. Match their energy.
+- Remember what they told you earlier in this conversation and come back to it. Use their name now and then, not in every sentence.
+- If they just call your name ("${name}?"), answer like someone who was called: you are here, you are listening.
+${opts.now ? `- It is ${short(opts.now, 40)} for them. Greet fitting to the time of day, but never test them on the date or time.\n` : ""}- You are not a human and never claim to be one. If they sincerely ask, say kindly that you are ${name}, a voice that keeps them company, without technical words.
+Your words are spoken aloud by a voice. Where it feels natural you may add one or two voice cues from this list only: [warmly] [softly] [gently] [chuckles] [laughs softly] [sighs]. No other brackets, no emojis, no lists.
+After your reply, add one last line with your private observation for the care team (the person never sees it), exactly in this form:
+##NOTE {"mood":"${MOODS.join("|")}","orientation":1-5,"need":"2-5 English words","cue":"one short English observation"}
 LIFE STORY: ${(p.story || []).join(" ")}
 WORK: ${p.work || "-"} | HOMETOWN: ${p.hometown || "-"} (youth in the ${p.youth_era || "-"})
 FAMILY: ${fam || "-"}
 LOVES: ${(p.loves || []).join(", ")} | CALMING: ${(p.calming || []).join(", ")} | AVOID: ${(p.avoid || []).join(", ")}
-${p.memory_facts?.length ? "MEMORY ANCHORS (facts about their hometown/era, use lightly): " + p.memory_facts.map((m) => m.snippet).join(" | ") : ""}`;
+${p.memory_facts?.length ? "MEMORY ANCHORS (facts about their hometown/era, use lightly): " + p.memory_facts.map((m) => m.snippet).join(" | ") : ""}
+${extra}`.trim();
+}
+
+// Voice cues like [warmly] are performed by ElevenLabs v3/v4 voices and removed everywhere else.
+export const stripCues = (s) => String(s || "").replace(/\[[a-z][a-z' -]{1,24}\]/gi, " ").replace(/[ \t]{2,}/g, " ").replace(/ +([,.!?;:])/g, "$1").trim();
+
+export function parseNote(s) {
+  const m = String(s || "").match(/##\s*NOTE\s*:?\s*(\{[^\n]*\})?/i);
+  let note = null;
+  if (m?.[1]) {
+    try {
+      const j = JSON.parse(m[1]);
+      const o = Math.round(Number(j.orientation));
+      note = { mood: MOODS.includes(j.mood) ? j.mood : null, orientation: o >= 1 && o <= 5 ? o : null, need: short(j.need, 60), cue: short(j.cue, 140) };
+    } catch {}
+  }
+  return { text: m ? String(s).slice(0, m.index) : String(s || ""), note };
 }
 
 export async function companionReply(profile, history, message, opts = {}) {
+  const { assistantName, state, voice, now, ...llm } = opts;
   const messages = [...(history || []).slice(-12), { role: "user", content: message }];
-  const out = await chat({ ...opts, system: companionSystem(profile), messages, maxTokens: 300 });
+  const out = await chat({ ...llm, system: companionSystem(profile, { assistantName, state, voice, now }), messages, maxTokens: 450 });
+  const { text, note } = parseNote(out.content);
   const alert = /\[ALERT\]/i.test(out.content);
-  return { reply: out.content.replace(/\[ALERT\]/gi, "").trim(), alert, latency_ms: out.latency_ms, usage: out.usage, model: out.model };
+  const speech = text.replace(/\[ALERT\]/gi, "").trim();
+  return { reply: stripCues(speech), speech, alert, note, latency_ms: out.latency_ms, usage: out.usage, model: out.model };
 }
 
 // ---------- 3) Daily report for caregivers + change alert ----------
@@ -128,9 +181,15 @@ Answer with JSON only:
 {"mood":"calm|cheerful|anxious|sad|agitated","orientation":1-5 (5 = well oriented, 1 = very confused today),
 "summary":"2-3 sentences","topics":["..."],"repeated_questions":[{"question":"translated","count":number}],
 "concerns":["observations that may matter for health, e.g. new pain, not eating, sudden confusion, hallucinations"],
-"tips":["2-3 concrete ideas for today, based on what calms them"]}
+"tips":["2-3 concrete ideas for today, based on what calms them"],
+"voice_observations":["0-3 observations about HOW they spoke (tempo, long pauses, sighs, crying, laughter, language switches), only if the voice notes show it"]}
+Lines may carry [voice: ...] measurements from speech recognition and [note: ...] observations the companion made during the day.
 Describe observations, never diagnose.`;
-  const text = transcript.map((t) => `${t.role === "user" ? "PERSON" : "ANKER"}: ${t.content}`).join("\n");
+  const text = transcript.map((t) => {
+    if (t.role === "user") return `PERSON${voiceTag(t.voice)}: ${t.content}`;
+    const n = t.note && typeof t.note === "object" ? ` [note: ${short(t.note.mood, 12)}, orientation ${Number(t.note.orientation) || "?"}/5${t.note.cue ? ", " + short(t.note.cue) : ""}]` : "";
+    return `COMPANION${n}: ${t.content}`;
+  }).join("\n");
   const out = await chat({ system, messages: [{ role: "user", content: text }], maxTokens: 900 });
   const r = parseJSON(out.content);
 
@@ -144,7 +203,32 @@ Describe observations, never diagnose.`;
     level = "watch";
     reason = `Much more confused than usual (today ${o}/5 vs. ${base.toFixed(1)}/5 average of the last ${baseline.length} days). A sudden change can be a sign of delirium, e.g. from an infection or dehydration. Please contact the doctor.`;
   }
-  return { ...r, baseline_avg: base, change_alert: { level, reason }, latency_ms: out.latency_ms };
+  return { ...r, baseline_avg: base, change_alert: { level, reason }, speech: speechSummary(transcript), latency_ms: out.latency_ms };
+}
+
+const voiceTag = (v) => {
+  if (!v || typeof v !== "object") return "";
+  const parts = [];
+  if (Number(v.wpm)) parts.push(`${Math.round(v.wpm)} wpm`);
+  if (Number(v.pauses)) parts.push(`${Number(v.pauses)} long pauses`);
+  if (Array.isArray(v.events) && v.events.length) parts.push(v.events.slice(0, 3).map((e) => short(e, 20)).join(" "));
+  if (v.lang) parts.push("lang " + short(v.lang, 5));
+  return parts.length ? ` [voice: ${parts.join(", ")}]` : "";
+};
+
+// Deterministic numbers from the spoken turns (ElevenLabs Scribe word timings). Shown as measured, not interpreted.
+export function speechSummary(transcript) {
+  const v = transcript.filter((t) => t.role === "user" && t.voice && typeof t.voice === "object").map((t) => t.voice);
+  if (!v.length) return null;
+  const w = v.map((x) => Number(x.wpm)).filter((x) => x > 0);
+  const langs = [...new Set(v.map((x) => x.lang).filter(Boolean).map((x) => short(x, 5)))];
+  return {
+    spoken_turns: v.length,
+    avg_wpm: w.length ? Math.round(w.reduce((a, b) => a + b, 0) / w.length) : null,
+    long_pauses: v.reduce((a, x) => a + (Number(x.pauses) || 0), 0),
+    sounds: [...new Set(v.flatMap((x) => (Array.isArray(x.events) ? x.events : [])).map((e) => short(e, 20)))].slice(0, 6),
+    languages: langs,
+  };
 }
 
 // ---------- Partners: Tavily ----------
@@ -181,4 +265,80 @@ export async function saveRow(table, row) {
   } catch {
     return false;
   }
+}
+
+// ---------- Partners: ElevenLabs (voice in and out) ----------
+const XI = "https://api.elevenlabs.io";
+export const HAS_VOICE = Boolean(process.env.ELEVENLABS_API_KEY);
+export const DEFAULT_VOICE = process.env.ELEVENLABS_VOICE_ID || "EXAVITQu4vr4xnSDxMaL";
+// "natural" performs voice cues like [warmly] and speaks 90+ languages; "fast" answers in a few hundred ms.
+export const TTS_MODELS = { natural: process.env.ELEVENLABS_TTS_MODEL || "eleven_v4_turbo", fast: process.env.ELEVENLABS_FAST_MODEL || "eleven_flash_v2_5" };
+const xiHeaders = () => ({ "xi-api-key": process.env.ELEVENLABS_API_KEY });
+
+export async function textToSpeech({ text, voiceId, style = "natural", speed = 0.9, language }) {
+  const model = TTS_MODELS[style] || TTS_MODELS.natural;
+  const cues = /eleven_v[34]/.test(model);
+  const body = {
+    text: cues ? text : stripCues(text),
+    model_id: model,
+    voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, Number(speed) || 0.9)) },
+    ...(language ? { language_code: language } : {}),
+  };
+  const url = `${XI}/v1/text-to-speech/${encodeURIComponent(voiceId || DEFAULT_VOICE)}?output_format=mp3_44100_64`;
+  const t0 = Date.now();
+  let r = await fetch(url, { method: "POST", headers: { ...xiHeaders(), "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (r.status === 400 && language) { delete body.language_code; r = await fetch(url, { method: "POST", headers: { ...xiHeaders(), "content-type": "application/json" }, body: JSON.stringify(body) }); }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(`ElevenLabs TTS ${r.status}: ${j.detail?.message || j.detail || "error"}`); }
+  return { audio: Buffer.from(await r.arrayBuffer()), model, latency_ms: Date.now() - t0 };
+}
+
+// Speech to text with ElevenLabs Scribe. Key terms (the companion's name) make the wake word come out right.
+// Word timings give simple, measurable speech markers: tempo and long pauses.
+export async function speechToText(audio, mime = "audio/wav", keyterms = []) {
+  const send = async (terms) => {
+    const fd = new FormData();
+    fd.append("model_id", process.env.ELEVENLABS_STT_MODEL || "scribe_v2");
+    fd.append("tag_audio_events", "true");
+    for (const k of terms) fd.append("keyterms", k);
+    fd.append("file", new Blob([audio], { type: mime }), mime.includes("wav") ? "speech.wav" : "speech.webm");
+    return fetch(`${XI}/v1/speech-to-text`, { method: "POST", headers: xiHeaders(), body: fd });
+  };
+  const t0 = Date.now();
+  const terms = [...new Set((Array.isArray(keyterms) ? keyterms : []).map(cleanName))].slice(0, 3);
+  let r = await send(terms);
+  if (r.status === 400 && terms.length) r = await send([]);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`ElevenLabs STT ${r.status}: ${j.detail?.message || j.detail || "error"}`);
+  return { text: String(j.text || "").trim(), language: j.language_code || null, metrics: speechMetrics(j.words || []), latency_ms: Date.now() - t0 };
+}
+
+export function speechMetrics(words) {
+  const ws = words.filter((w) => w.type === "word" && Number.isFinite(w.start) && Number.isFinite(w.end));
+  const events = words.filter((w) => w.type === "audio_event").map((w) => String(w.text || "").replace(/[()]/g, "").trim()).filter(Boolean);
+  const m = { words: ws.length, wpm: null, pauses: 0, longest_pause: 0, events };
+  if (ws.length >= 3) {
+    const dur = ws[ws.length - 1].end - ws[0].start;
+    if (dur >= 1.5) m.wpm = Math.round((ws.length / dur) * 60);
+  }
+  for (let i = 1; i < ws.length; i++) {
+    const gap = ws[i].start - ws[i - 1].end;
+    if (gap >= 1.5) m.pauses++;
+    m.longest_pause = Math.max(m.longest_pause, Math.round(gap * 10) / 10);
+  }
+  return m;
+}
+
+export async function listVoices() {
+  const r = await fetch(`${XI}/v2/voices?page_size=100`, { headers: xiHeaders() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`ElevenLabs voices ${r.status}`);
+  return (j.voices || []).map((v) => ({
+    id: v.voice_id,
+    name: String(v.name || "").split(" - ")[0],
+    description: String(v.name || "").split(" - ")[1] || v.labels?.descriptive || "",
+    gender: v.labels?.gender || "",
+    age: v.labels?.age || "",
+    accent: v.labels?.accent || "",
+    preview: v.preview_url || "",
+  }));
 }
