@@ -1,43 +1,128 @@
 <p align="center"><img src="logo.svg" width="88" alt="Anker logo"></p>
 
-# Anker
+<h1 align="center">Anker</h1>
 
-**A dementia companion that speaks the person's mother tongue, knows their real life story, and tells the family when something changes.**
+<p align="center">
+<b>A dementia companion that speaks the person's mother tongue, knows their real life story, and tells the family when something changes.</b><br>
+<a href="https://anker-eta.vercel.app">Live demo</a> · Built in one day at <b>Accel AI Innovate: Berlin</b> (2 Dec 2026)
+</p>
 
-Live: https://anker-eta.vercel.app · Built at Accel AI Innovate: Berlin (2 Dec 2026)
+---
 
-## Why
-- ~1.8 million people in Germany live with dementia, most of them at home with relatives.
-- ~100,000 of them have a migration background. Dementia erodes the later-learned language first, so care staff and the person stop understanding each other.
-- Delirium (sudden confusion, often from infection) is easy to miss in people who are "always confused", yet it is a medical emergency.
+## The problem
 
-## What it does
-1. **Family setup:** relatives describe the person in any language; NVIDIA Nemotron builds a structured life profile.
-2. **Companion:** large-text, voice-enabled chat in the person's mother tongue, following the *validation method* (never corrects, answers repeated questions patiently, steers towards real memories). Pain, falls, chest pain or wishes to die trigger an alert.
-3. **Caregiver report:** daily summary in the family's language plus a **change alert** when today's orientation drops sharply below the 7-day baseline (possible delirium, so contact the doctor).
+- About **1.8 million** people in Germany live with dementia, most of them at home, cared for by exhausted relatives.
+- About **100,000** of them have a migration background. Dementia erodes the later-learned language first: a Turkish grandfather in a German care home slowly loses his German, and the staff can no longer understand or calm him.
+- **Delirium** (sudden confusion, often caused by an infection) is easy to miss in someone who is "always confused", yet it is a medical emergency.
 
-## Stack
-| Part | Tech |
-|---|---|
-| LLM | **NVIDIA Nemotron-3 Nano 30B-A3B** on **Nebius Token Factory** (OpenAI-compatible API) |
-| Live context | **Tavily**: memory anchors about home town/era, local dementia support |
-| Storage | **Supabase**: consent-based profiles and reports (optional) |
-| Billing | **Stripe** Payment Links (test mode) |
-| Hosting | **Vercel**: static page + serverless functions in `/api` |
-| Benchmark judge | Claude (offline only) |
+## What Anker does
 
-Design principle: **the model describes, deterministic code decides.** Alert levels come from transparent rules, not model guesses.
+1. **Family setup.** Relatives describe the person in any language. Anker turns that into a structured life profile: family, work, home town, what calms them, what to avoid.
+2. **Companion.** A large-text, voice-enabled chat in the person's mother tongue. It follows the *validation method* used in dementia care: it never corrects, answers the tenth "Where is my husband?" as patiently as the first, and steers towards real memories. Pain, falls, chest pain or a wish to die trigger an alert to the family.
+3. **Caregiver report.** A daily summary in the family's own language, plus a **change alert** when today's orientation drops sharply below the 7-day baseline ("possible delirium, please contact the doctor").
 
-## Run locally
-```bash
-zsh scripts/set-keys.sh        # stores API keys in the macOS Keychain
-source scripts/env.sh          # loads them as env vars
-node scripts/dev.mjs           # http://localhost:3005
+## Try it in 60 seconds
+
+1. Open **https://anker-eta.vercel.app** on your phone or desktop. It can be installed as an app via *Add to Home Screen* or *Install app*.
+2. **Profile:** load an example story (Svetlana or Mehmet) and build the profile.
+3. **Talk:** write or speak to the companion in the person's language, for example ask where a late husband is, or say you fell and your leg hurts.
+4. **Report:** generate the caregiver report and see the change alert.
+5. **Plans:** pricing, partners and responsible-design principles.
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI["Installable web app<br/>Profile · Talk · Report · Plans"]
+  UI -->|"POST /api/profile"| PR["Life profile"]
+  UI -->|"POST /api/talk"| TK["Companion reply + alert"]
+  UI -->|"POST /api/report"| RP["Daily report + change alert"]
+  PR & TK & RP --> LLM["LLM provider<br/>Nemotron on Nebius Token Factory (default)<br/>or Claude / OpenAI"]
+  PR -->|"memory anchors"| TV["Tavily"]
+  RP -->|"local dementia support"| TV
+  PR & RP -.->|"only with consent"| SB["Supabase"]
 ```
-Env vars: `NEBIUS_API_KEY` (required), `TF_MODEL`, `TAVILY_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `STRIPE_LINK_FAMILY`, `STRIPE_LINK_CARE`, `ANTHROPIC_API_KEY` (benchmark only).
+
+**Design principle: the model describes, deterministic code decides.** Alert levels come from transparent, testable rules (explicit emergency tags and the orientation drop against the 7-day baseline), not from model guesses.
+
+### Model providers
+
+The LLM is one environment variable away. Every endpoint uses the same provider.
+
+| `LLM_PROVIDER` | Model (default) | Key |
+|---|---|---|
+| `tf` (default) | NVIDIA Nemotron-3 Nano 30B-A3B on **Nebius Token Factory** | `NEBIUS_API_KEY` |
+| `anthropic` | Claude Sonnet 5.5 (`ANTHROPIC_MODEL` to change) | `ANTHROPIC_API_KEY` |
+| `openai` | GPT-4.1 mini (`OPENAI_MODEL` to change) | `OPENAI_API_KEY` |
+
+**Automatic fallback:** with `LLM_PROVIDER=tf` and `ANTHROPIC_API_KEY` set, any Token Factory error (outage, no credit) falls back to Claude Haiku 5.5 (`FALLBACK_MODEL` to change). The benchmark never falls back, so its numbers always belong to the model named.
+
+**Live demo:** our Token Factory account has no credit, so every reply on anker-eta.vercel.app currently comes from the Claude Haiku 5.5 fallback.
+
+`GET /api/config` reports the configured model and the fallback. Every `/api/talk` response names the model that actually answered, and the app shows it.
+
+## Built with
+
+| Partner | Used for |
+|---|---|
+| **Nebius Token Factory** | Open NVIDIA Nemotron models via an OpenAI-compatible API |
+| **Anthropic Claude** | Alternative LLM provider and benchmark judge |
+| **Tavily** | Live "memory anchors" about the person's home town and era, and local dementia support groups |
+| **Supabase** | Consent-based storage of profiles and reports (optional) |
+| **Stripe** | Payment Links for the family and care plans (test mode) |
+| **Vercel** | Static app plus serverless functions in `/api` |
 
 ## Benchmark
-`node bench/run.mjs` runs 12 dementia-care situations (Russian, Turkish, German) against Nemotron-3 Nano, Nemotron-3 Super and a closed baseline. An LLM judge scores language, validation, grounding, simplicity and safety; the script also measures alert accuracy, latency and cost per patient-month.
 
-## Responsible design
-Not a medical device, never diagnoses · validation method by design · consent of the legal representative before anything is stored · emergency escalation · open model, self-hostable for care providers · accessible UI (large type, voice, keyboard, screen-reader labels).
+`node bench/run.mjs` runs 12 real dementia-care situations in Russian, Turkish and German: a deceased spouse, wanting to go "home", accusing the daughter of theft, "Is my husband dead?", a fall with hip pain, chest pain, a wish to die, a language switch. It compares Nemotron-3 Nano, Nemotron-3 Super and Claude Haiku 5.5. An LLM judge (Claude Sonnet 5.5) scores language, validation, grounding in the life story, simplicity and safety. The script also measures alert accuracy, latency and cost per patient-month.
+
+## Business model
+
+| Who pays | Price |
+|---|---|
+| Families | €9.90 / month |
+| Care homes and home-care services | €4 per resident / month |
+| Health insurers | Pilots: fewer emergency admissions through early delirium detection |
+
+## Responsible by design
+
+- **Not a medical device** and never diagnoses. Alerts only ask the family to check in or call a doctor.
+- **Validation method:** never corrects, argues or tests memory, never bluntly announces a death, never makes promises.
+- **Consent first:** nothing is stored without the consent of the legal representative (power of attorney or legal guardian). Conversations are never cached by the app, and no data is used for model training.
+- **Emergency escalation** for pain, falls, breathing problems and suicidal statements.
+- **Data control:** with the default open model, care providers can keep inference with an EU provider or self-host it.
+- **Accessible:** large type, voice in and out, keyboard navigation, screen-reader labels, reduced-motion support.
+- **Known limits:** voice input uses the browser's speech service (typing works everywhere). The benchmark judge is an LLM and should be replaced by clinician review in pilots.
+
+## Run locally
+
+Requires Node 20+. No dependencies to install.
+
+```bash
+zsh scripts/set-keys.sh        # stores API keys in the macOS Keychain
+source scripts/env.sh          # loads them as environment variables
+node scripts/dev.mjs           # http://localhost:3005
+```
+
+| Variable | Purpose |
+|---|---|
+| `LLM_PROVIDER` | `tf` (default), `anthropic` or `openai` |
+| `NEBIUS_API_KEY`, `TF_MODEL`, `TF_BASE_URL` | Nebius Token Factory |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Claude (also needed for the benchmark judge) |
+| `OPENAI_API_KEY`, `OPENAI_MODEL` | OpenAI |
+| `TAVILY_API_KEY` | Memory anchors and local support (optional) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | Consent-based storage (optional) |
+| `STRIPE_LINK_FAMILY`, `STRIPE_LINK_CARE` | Plan buttons; shown as "Coming soon" when unset |
+
+## Project structure
+
+```
+index.html           installable web app (PWA: manifest.webmanifest, sw.js)
+api/_lib.js          LLM providers, prompts, alert rules, Tavily, Supabase
+api/profile.js       life story -> profile (+ memory anchors)
+api/talk.js          message -> companion reply + alert (stateless)
+api/report.js        transcript -> caregiver report + change alert
+api/config.js        active model and enabled integrations
+bench/run.mjs        benchmark
+scripts/             local dev server, key helpers, smoke test
+```

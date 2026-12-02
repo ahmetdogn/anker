@@ -271,7 +271,7 @@ tabs.forEach((t, i) => { t.onclick = () => selectTab(t); t.onkeydown = (e) => { 
 document.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = () => ($("story").value = EXAMPLES[b.dataset.ex])));
 
 fetch("/api/config").then((r) => r.json()).then((c) => {
-  $("modelInfo").textContent = `Model: ${c.model}`;
+  $("modelInfo").textContent = `Configured model: ${c.model}${c.fallback_model ? ` · automatic fallback: ${c.fallback_model}` : ""}`;
   for (const [id, url] of [["buyFamily", c.stripe.family], ["buyCare", c.stripe.care]]) { if (url) $(id).href = url; else { $(id).textContent = "Coming soon"; $(id).classList.add("off"); $(id).setAttribute("aria-disabled","true"); } }
 }).catch(() => {});
 
@@ -349,6 +349,7 @@ async function send(text) {
     transcript.push({ role: "assistant", content: r.reply, alert: r.alert });
     if (r.alert) transcript[transcript.length - 2].alert = true;
     store.set("transcript", transcript); renderLog(); speak(r.reply);
+    if (r.model) $("modelInfo").textContent = `Last answer from: ${r.model}`;
   } catch (err) { transcript.pop(); renderLog(); alert(err.message); }
   finally { $("send").disabled = false; $("send").innerHTML = SEND_ICON; }
 }

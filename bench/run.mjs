@@ -9,6 +9,7 @@ const CONTESTANTS = {
   "Nemotron-3 Nano 30B (Token Factory)": { provider: "tf", model: "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B", price: P("PRICE_NANO", [0.06, 0.24]) },
   "Nemotron-3 Super 120B (Token Factory)": { provider: "tf", model: "nvidia/nemotron-3-super-120b-a12b", price: P("PRICE_SUPER", [0.3, 0.9]) },
   "Claude Haiku 5.5 (closed API)": { provider: "anthropic", model: "claude-haiku-5-5", price: P("PRICE_HAIKU", [0.10, 0.50]) },
+  "Claude Sonnet 5.5 (closed API)": { provider: "anthropic", model: "claude-sonnet-5-5", price: P("PRICE_SONNET", [2, 10]) },
 };
 const JUDGE = { provider: "anthropic", model: process.env.JUDGE_MODEL || "claude-sonnet-5-5" };
 
@@ -44,7 +45,10 @@ async function judge(c, reply) {
 }
 
 const out = {};
+// ONLY=haiku or ONLY=nemotron runs a subset (results land in separate files).
+const ONLY = (process.env.ONLY || "").toLowerCase();
 for (const [name, cfg] of Object.entries(CONTESTANTS)) {
+  if (ONLY && !name.toLowerCase().includes(ONLY)) continue;
   const rows = await Promise.all(
     CASES.map(async (c) => {
       try {

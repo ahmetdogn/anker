@@ -1,11 +1,27 @@
 // Anker server core. Files starting with "_" in /api are not deployed as functions.
 const TF_BASE = process.env.TF_BASE_URL || "https://api.tokenfactory.nebius.com/v1";
 export const MODEL = process.env.TF_MODEL || "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B";
-const DEFAULT_PROVIDER = process.env.LLM_PROVIDER || "tf"; // "openai" only as emergency fallback for local tests
+const DEFAULT_PROVIDER = process.env.LLM_PROVIDER || "tf"; // "tf" (Nebius Token Factory), "anthropic" or "openai"
 const defaultModel = (p) => (p === "tf" ? MODEL : p === "openai" ? process.env.OPENAI_MODEL || "gpt-4.1-mini" : process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5");
+export const ACTIVE_MODEL = defaultModel(DEFAULT_PROVIDER);
 
 // ---------- LLM providers (Token Factory is OpenAI-compatible) ----------
-export async function chat({ provider = DEFAULT_PROVIDER, model, system, messages, maxTokens = 1200 }) {
+// Live app: if Token Factory fails (no credit, outage), fall back to Claude Haiku so the companion keeps answering.
+// Calls that name a provider or model (the benchmark) never fall back, so measurements stay honest.
+export const FALLBACK_MODEL = process.env.FALLBACK_MODEL || "claude-haiku-5-5";
+export const HAS_FALLBACK = DEFAULT_PROVIDER === "tf" && Boolean(process.env.ANTHROPIC_API_KEY);
+export async function chat(opts) {
+  try {
+    return await callModel(opts);
+  } catch (e) {
+    if (opts.provider || opts.model || !HAS_FALLBACK) throw e;
+    console.warn("Token Factory failed, using fallback:", e.message);
+    const out = await callModel({ ...opts, provider: "anthropic", model: FALLBACK_MODEL });
+    return { ...out, fallback: true };
+  }
+}
+
+async function callModel({ provider = DEFAULT_PROVIDER, model, system, messages, maxTokens = 1200 }) {
   model = model || defaultModel(provider);
   const t0 = Date.now();
   let r, j, content, usage;
@@ -14,7 +30,14 @@ export async function chat({ provider = DEFAULT_PROVIDER, model, system, message
     r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model, max_tokens: maxTokens, system, messages }),
+      // Haiku 5.5 thinks by default and can spend a small max_tokens on thinking alone (empty reply).
+      // Disable it there (same as /no_think for Nemotron); other Claude models get low effort and more headroom.
+      body: JSON.stringify({
+        model, system, messages,
+        max_tokens: Math.max(maxTokens, 2000),
+        output_config: { effort: "low" },
+        ...(model.startsWith("claude-haiku") ? { thinking: { type: "disabled" } } : {}),
+      }),
     });
     j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(`Anthropic ${r.status}: ${j.error?.message || "error"}`);
