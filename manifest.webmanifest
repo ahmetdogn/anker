@@ -1,0 +1,15 @@
+{
+  "name": "Anker – dementia companion",
+  "short_name": "Anker",
+  "description": "A companion that speaks their mother tongue, knows their life, and tells the family when something changes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f3ec",
+  "theme_color": "#1f5f5b",
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
