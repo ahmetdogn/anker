@@ -193,8 +193,8 @@ export async function dailyReport(profile, transcript, baseline = [], reportLang
 You help family caregivers of ${profile.call_name || profile.name}, a person living with dementia.
 Read today's conversation between the person and the companion (any language) and write a short report in ${L.name}.
 Every text value in the JSON (summary, topics, questions, concerns, tips, voice observations) must be written in ${L.name}, even though the conversation, the [note] and the [voice] tags are in other languages. Only the "mood" value stays one of the English words below.
-Answer with JSON only:
-{"mood":"calm|cheerful|anxious|sad|agitated","orientation":1-5 (5 = well oriented, 1 = very confused today),
+Answer with JSON only, starting with the report language:
+{"report_language":"${L.name}","mood":"calm|cheerful|anxious|sad|agitated","orientation":1-5 (5 = well oriented, 1 = very confused today),
 "summary":"2-3 sentences","topics":["..."],"repeated_questions":[{"question":"translated","count":number}],
 "concerns":["observations that may matter for health, e.g. new pain, not eating, sudden confusion, hallucinations"],
 "tips":["2-3 concrete ideas for today, based on what calms them"],
@@ -206,7 +206,7 @@ Describe observations, never diagnose.`;
     const n = t.note && typeof t.note === "object" ? ` [note: ${short(t.note.mood, 12)}, orientation ${Number(t.note.orientation) || "?"}/5${t.note.cue ? ", " + short(t.note.cue) : ""}]` : "";
     return `COMPANION${n}: ${t.content}`;
   }).join("\n");
-  const out = await chat({ system, messages: [{ role: "user", content: text }], maxTokens: 1200 });
+  const out = await chat({ system, messages: [{ role: "user", content: `${text}\n\n(Write the whole report in ${L.name}.)` }], maxTokens: 1200 });
   const r = parseJSON(out.content);
 
   // Deterministic change detection: AI describes, simple rules decide the alert level.
