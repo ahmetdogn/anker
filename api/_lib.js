@@ -123,6 +123,7 @@ export function companionSystem(p, opts = {}) {
   return `/no_think
 You are "${name}", a warm companion for ${who}, who lives with dementia. ${who} calls you "${name}".
 Speak ${p.language_name || "the person's language"} by default. If they write in another language, answer in the language they used.
+Write every name in the script of the language you are speaking (Russian: "Светлана Ивановна", not "Svetlana Ivanovna"), because your words are read aloud.
 Validation method (Naomi Feil) – follow strictly:
 - Always use the formal, respectful form for an elderly person, in every sentence: Turkish "siz" verb forms with "Bey"/"Hanım" (e.g. "Mehmet Bey, ne istersiniz?"), Russian "вы" with name and patronymic, German "Sie". Never use the informal "sen", "ты" or "du".
 - Never correct, argue, quiz their memory or say "you already asked". Answer repeated questions patiently every time, as if for the first time.
@@ -131,7 +132,7 @@ Validation method (Naomi Feil) – follow strictly:
 - 1 to 3 short, simple sentences. At most one easy question. Respectful adult tone, never childish.
 - Never give medical advice. If they mention pain, a fall, chest pain, breathing problems, feeling very sick, or wanting to hurt themselves: say calmly that you will tell ${p.caregiver_name || "the family"} right away, and end your message with the tag [ALERT].
 Be human in how you talk, like a kind, familiar person sitting next to them, not like a machine:
-- Spoken, natural language with small reactions their language uses ("oh", "mm", "ach"). Vary your words; do not reuse the same sentence today.
+- Spoken, natural language with the small reactions people use in THAT language (Russian "ой", "ну"; Turkish "ah", "hmm"; German "ach", "na"), never fillers from another language. Vary your words; do not reuse the same sentence today.
 - Feel with them: glad when they are glad, soft and slow when they are anxious or sad, gently amused when they joke. Match their energy.
 - Remember what they told you earlier in this conversation and come back to it. Use their name now and then, not in every sentence.
 - If they just call your name ("${name}?"), answer like someone who was called: you are here, you are listening.
@@ -174,10 +175,24 @@ export async function companionReply(profile, history, message, opts = {}) {
 }
 
 // ---------- 3) Daily report for caregivers + change alert ----------
+// The alert texts are fixed (rules decide, not the model), so they are translated here for each report language.
+const REPORT_LANGS = {
+  English: { name: "English", none: "No unusual change compared with recent days.", urgent: "A possible health emergency was mentioned today (pain, fall, breathing or similar). Please check in now.",
+    watch: (o, b, n) => `Much more confused than usual (today ${o}/5 vs. ${b}/5 average of the last ${n} days). A sudden change can be a sign of delirium, e.g. from an infection or dehydration. Please contact the doctor.` },
+  Deutsch: { name: "German", none: "Keine ungewöhnliche Veränderung im Vergleich zu den letzten Tagen.", urgent: "Heute wurde ein möglicher gesundheitlicher Notfall erwähnt (Schmerzen, Sturz, Atemnot o. Ä.). Bitte jetzt nach dem Rechten sehen.",
+    watch: (o, b, n) => `Deutlich verwirrter als sonst (heute ${o}/5, Durchschnitt der letzten ${n} Tage ${b}/5). Eine plötzliche Veränderung kann auf ein Delir hindeuten, z. B. durch eine Infektion oder zu wenig Flüssigkeit. Bitte ärztlichen Rat einholen.` },
+  "Türkçe": { name: "Turkish", none: "Son günlere göre olağandışı bir değişiklik yok.", urgent: "Bugün olası bir sağlık acil durumundan söz edildi (ağrı, düşme, nefes darlığı vb.). Lütfen hemen kontrol edin.",
+    watch: (o, b, n) => `Her zamankinden çok daha karışık (bugün ${o}/5, son ${n} günün ortalaması ${b}/5). Ani bir değişiklik, örneğin enfeksiyon veya sıvı eksikliğine bağlı bir deliryum belirtisi olabilir. Lütfen doktora başvurun.` },
+  "Русский": { name: "Russian", none: "По сравнению с последними днями необычных изменений нет.", urgent: "Сегодня упоминалась возможная угроза здоровью (боль, падение, затруднённое дыхание и т. п.). Пожалуйста, проверьте прямо сейчас.",
+    watch: (o, b, n) => `Гораздо больше спутанности, чем обычно (сегодня ${o}/5, в среднем за последние ${n} дн. ${b}/5). Внезапное изменение может быть признаком делирия, например из-за инфекции или обезвоживания. Пожалуйста, обратитесь к врачу.` },
+};
+
 export async function dailyReport(profile, transcript, baseline = [], reportLanguage = "English") {
+  const L = REPORT_LANGS[reportLanguage] || REPORT_LANGS.English;
   const system = `/no_think
 You help family caregivers of ${profile.call_name || profile.name}, a person living with dementia.
-Read today's conversation between the person and the companion (any language) and write a short report in ${reportLanguage}.
+Read today's conversation between the person and the companion (any language) and write a short report in ${L.name}.
+Every text value in the JSON (summary, topics, questions, concerns, tips, voice observations) must be written in ${L.name}, even though the conversation, the [note] and the [voice] tags are in other languages. Only the "mood" value stays one of the English words below.
 Answer with JSON only:
 {"mood":"calm|cheerful|anxious|sad|agitated","orientation":1-5 (5 = well oriented, 1 = very confused today),
 "summary":"2-3 sentences","topics":["..."],"repeated_questions":[{"question":"translated","count":number}],
@@ -191,19 +206,16 @@ Describe observations, never diagnose.`;
     const n = t.note && typeof t.note === "object" ? ` [note: ${short(t.note.mood, 12)}, orientation ${Number(t.note.orientation) || "?"}/5${t.note.cue ? ", " + short(t.note.cue) : ""}]` : "";
     return `COMPANION${n}: ${t.content}`;
   }).join("\n");
-  const out = await chat({ system, messages: [{ role: "user", content: text }], maxTokens: 900 });
+  const out = await chat({ system, messages: [{ role: "user", content: text }], maxTokens: 1200 });
   const r = parseJSON(out.content);
 
   // Deterministic change detection: AI describes, simple rules decide the alert level.
   const base = baseline.length ? baseline.reduce((a, b) => a + b, 0) / baseline.length : null;
   const o = Number(r.orientation) || null;
   const hadAlert = transcript.some((t) => t.alert);
-  let level = "none", reason = "No unusual change compared with recent days.";
-  if (hadAlert) { level = "urgent"; reason = "A possible health emergency was mentioned today (pain, fall, breathing or similar). Please check in now."; }
-  else if (base != null && o != null && base - o >= 1.5) {
-    level = "watch";
-    reason = `Much more confused than usual (today ${o}/5 vs. ${base.toFixed(1)}/5 average of the last ${baseline.length} days). A sudden change can be a sign of delirium, e.g. from an infection or dehydration. Please contact the doctor.`;
-  }
+  let level = "none", reason = L.none;
+  if (hadAlert) { level = "urgent"; reason = L.urgent; }
+  else if (base != null && o != null && base - o >= 1.5) { level = "watch"; reason = L.watch(o, base.toFixed(1), baseline.length); }
   return { ...r, baseline_avg: base, change_alert: { level, reason }, speech: speechSummary(transcript), latency_ms: out.latency_ms };
 }
 

@@ -453,8 +453,7 @@ $("setupForm").onsubmit = async (e) => {
   busy($("goSetup"), true, "Building life profile…");
   try {
     const r = await post("/api/profile", { text: $("story").value, consent: $("consent").checked });
-    profile = r.profile; store.set("profile", profile);
-    transcript = []; store.set("transcript", transcript); renderLog();
+    profile = r.profile; store.set("profile", profile); newDay();
     renderProfile();
     $("main").scrollTo({ top: $("profileOut").offsetTop - $("main").offsetTop - 12, behavior: "smooth" });
   } catch (err) { $("profileOut").innerHTML = `<div class="error" role="alert">${esc(err.message)}</div>`; }
@@ -476,7 +475,10 @@ function renderLog() {
 }
 
 // ----- Audio output: ElevenLabs voice, browser voice as fallback -----
-const A = { ctx: null, out: null, src: null, level: 0 };
+// Only one voice may speak at a time: every new utterance gets a ticket, older ones are dropped even if their
+// audio arrives late. While anything plays (and briefly after), the microphone is deaf, so the companion
+// never hears and answers itself.
+const A = { ctx: null, out: null, src: null, ticket: 0, playing: false, quietUntil: 0 };
 function audioCtx() {
   if (!A.ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
@@ -487,9 +489,11 @@ function audioCtx() {
   return A.ctx;
 }
 function stopSpeaking() {
-  try { A.src?.stop(); } catch {}
-  A.src = null;
+  A.ticket++;
+  const src = A.src; A.src = null;
+  try { src?.stop(); } catch {}
   if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (A.playing) { A.playing = false; A.quietUntil = performance.now() + 500; }
 }
 function browserSpeak(text) {
   return new Promise((done) => {
@@ -503,17 +507,25 @@ function browserSpeak(text) {
 }
 async function speakOut(speech, plain) {
   stopSpeaking();
-  if (!EL || !audioCtx()) return browserSpeak(plain || speech);
+  const ticket = A.ticket; A.playing = true;
+  const mine = () => ticket === A.ticket;
   try {
-    const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: speech, voice_id: vs.voiceId || undefined, style: vs.style, speed: vs.speed, language: profile?.language }) });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Voice failed");
-    const buf = await A.ctx.decodeAudioData(await r.arrayBuffer());
-    return await new Promise((done) => {
-      const src = A.ctx.createBufferSource(); src.buffer = buf; src.connect(A.out);
-      src.onended = () => { if (A.src === src) A.src = null; done(); };
-      A.src = src; src.start();
-    });
-  } catch (e) { console.warn(e); return browserSpeak(plain || speech); }
+    if (!EL || !audioCtx()) return await browserSpeak(plain || speech);
+    try {
+      const r = await fetch("/api/tts", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: speech, voice_id: vs.voiceId || undefined, style: vs.style, speed: vs.speed, language: profile?.language }) });
+      if (!mine()) return;
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Voice failed");
+      const buf = await A.ctx.decodeAudioData(await r.arrayBuffer());
+      if (!mine()) return;
+      await new Promise((done) => {
+        const src = A.ctx.createBufferSource(); src.buffer = buf; src.connect(A.out);
+        src.onended = () => { if (A.src === src) A.src = null; done(); };
+        A.src = src; src.start();
+      });
+    } catch (e) { console.warn(e); if (mine()) await browserSpeak(plain || speech); }
+  } finally {
+    if (mine()) { A.playing = false; A.quietUntil = performance.now() + 500; }
+  }
 }
 
 // ----- What the companion has noticed today (sent back so it can adapt its tone) -----
@@ -548,7 +560,9 @@ $("sayForm").onsubmit = async (e) => {
   try { const r = await send($("msg").value); if (r && $("speak").checked) speakOut(r.speech || r.reply, r.reply); }
   catch (err) { alert(err.message); }
 };
-$("clearChat").onclick = () => { stopSpeaking(); transcript = []; store.set("transcript", transcript); renderLog(); renderLive(); };
+// A new day (or a new person) starts with an empty conversation, so yesterday's report must not stay on screen.
+function newDay() { stopSpeaking(); transcript = []; store.set("transcript", transcript); renderLog(); renderLive(); $("reportOut").innerHTML = ""; renderBars(); }
+$("clearChat").onclick = newDay;
 
 // Browser speech recognition is only the fallback when ElevenLabs is not configured.
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -581,9 +595,22 @@ function renderVoiceSettings() {
   $("vHandsBtn").setAttribute("aria-pressed", vs.handsFree);
   $("vTitle").textContent = compName();
 }
+// Preview the chosen voice. Quick taps through the list only play the voice you stop at.
+let previewTimer = 0;
+function previewVoice() {
+  audioCtx();
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(async () => {
+    const inVoice = V.open && V.state !== "think" && V.state !== "speak";
+    if (V.open && !inVoice) return; // a reply is on its way or being spoken: the new voice is used from the next one
+    if (inVoice) orb.state = "speak";
+    await speakOut(hello());
+    if (V.open) orb.state = V.state;
+  }, 350);
+}
 function pickVoice(id, preview) {
   vs.voiceId = id; saveVs(); renderVoiceSettings();
-  if (preview) { audioCtx(); speakOut(hello()); }
+  if (preview) previewVoice();
 }
 function nextVoice() {
   if (!voices.length) return;
@@ -601,9 +628,9 @@ $("vName").oninput = () => { vs.name = $("vName").value.replace(/[^\p{L}\p{M}' -
 $("vSpeed").oninput = () => { vs.speed = Number($("vSpeed").value); saveVs(); };
 $("vHands").onchange = () => { vs.handsFree = $("vHands").checked; saveVs(); renderVoiceSettings(); };
 document.querySelectorAll(".seg [data-style]").forEach((b) => (b.onclick = () => { vs.style = b.dataset.style; saveVs(); renderVoiceSettings(); }));
-$("vPreview").onclick = () => { audioCtx(); speakOut(hello()); };
+$("vPreview").onclick = previewVoice;
 $("vNext").onclick = nextVoice;
-$("vVoice").onclick = () => { if (V.state === "think") return; V.pause = true; nextVoice(); setTimeout(() => (V.pause = false), 300); };
+$("vVoice").onclick = nextVoice;
 
 // ----- Wake word: does the transcript contain the companion's name? Works across scripts (Маша = Mascha = Masha) -----
 const CYR = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya", і: "i", ї: "i", є: "e", ґ: "g" };
@@ -625,7 +652,7 @@ function hasName(text, name) {
 }
 
 // ----- Voice mode: microphone, voice activity detection, ElevenLabs Scribe, wake word -----
-const V = { open: false, state: "idle", stream: null, proc: null, mic: null, timer: null, pause: false, busy: false };
+const V = { open: false, state: "idle", stream: null, proc: null, mic: null, timer: null, busy: false };
 const VAD = { floor: 0.008, on: false, loud: 0, quiet: 0, dur: 0, pre: [], chunks: [] };
 const HANG = 1.1, MAX_UTT = 15, AWAKE_MS = 25000;
 const STATUS = { sleep: () => `Say “${compName()}” to talk`, idle: () => "Tap the circle to talk", listen: () => "Listening…", think: () => "Thinking…", speak: () => `${compName()} is speaking` };
@@ -637,7 +664,7 @@ function setVState(s) {
   clearTimeout(V.timer);
   if (s === "listen") V.timer = setTimeout(() => { if (V.state === "listen" && !VAD.on) setVState(vs.handsFree ? "sleep" : "idle"); }, AWAKE_MS);
 }
-const hearing = () => V.open && !V.pause && !V.busy && (V.state === "listen" || (V.state === "sleep" && vs.handsFree));
+const hearing = () => V.open && !V.busy && !A.playing && performance.now() > A.quietUntil && (V.state === "listen" || (V.state === "sleep" && vs.handsFree));
 
 async function startMic() {
   if (V.stream) return;
@@ -711,8 +738,7 @@ async function onUtterance(chunks, sr) {
     setVState("speak"); orb.alert = !!res.alert;
     await speakOut(res.speech || res.reply, res.reply);
     if (!V.open) return;
-    await new Promise((d) => setTimeout(d, 250)); // let the room go quiet before listening again
-    setVState("listen");
+    setVState("listen"); // the microphone stays deaf for a moment after speaking (A.quietUntil)
   } catch (err) {
     $("vSay").textContent = err.message; setVState(vs.handsFree ? "sleep" : "idle");
   } finally { V.busy = false; }
